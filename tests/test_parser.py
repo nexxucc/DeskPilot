@@ -1,0 +1,60 @@
+import pytest
+
+from deskpilot.infer.parser import LineParser, Parsed, Unparsed, parse_line
+
+
+@pytest.mark.parametrize(
+    ("line", "verb", "args", "target"),
+    [
+        ("click e17", "click", (), "e17"),
+        ("dblclick e2", "dblclick", (), "e2"),
+        ('type e4 "say \\"hi\\" \\\\ ok"', "type", ('say "hi" \\ ok',), "e4"),
+        ("key ctrl+l", "key", ("ctrl+l",), None),
+        ("scroll down", "scroll", ("down", 3), None),
+        ("scroll up e3 5", "scroll", ("up", 5), "e3"),
+        ("scroll left 2", "scroll", ("left", 2), None),
+        ('open "files"', "open", ("files",), None),
+        ('goto "https://example.com/a b"', "goto", ("https://example.com/a b",), None),
+        ("click_xy 640 360", "click_xy", (640, 360), None),
+        ("done\r", "done", (), None),
+    ],
+)
+def test_commands(line, verb, args, target):
+    parsed = parse_line(line)
+    assert isinstance(parsed, Parsed)
+    assert (parsed.verb, parsed.args, parsed.target) == (verb, args, target)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Sure, I will click it.",
+        "click",
+        "click Reply",
+        "click e1 e2",
+        "type e4 hello",
+        'type e4 "a\\nb"',
+        'goto "file:///etc/passwd"',
+        "click_xy 1280 10",
+        "done now",
+        "`click e1`",
+    ],
+)
+def test_never_guesses(line):
+    assert isinstance(parse_line(line), Unparsed)
+
+
+def test_line_split_across_chunks():
+    parser = LineParser()
+    assert parser.feed("cli") == []
+    assert parser.feed("ck e1") == []
+    (first,) = parser.feed('7\ntype e4 "a')
+    assert first.target == "e17"
+    (second,) = parser.feed('b"\n\n')
+    assert second.args == ("ab",)
+
+
+def test_cut_off_last_line_is_not_a_command():
+    parser = LineParser()
+    assert [p.line for p in parser.feed("click e1\nclick e1")] == ["click e1"]
+    assert parser.partial == "click e1"

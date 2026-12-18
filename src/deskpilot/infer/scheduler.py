@@ -1,0 +1,619 @@
+"""Decides when to call the model, and passes its commands to the executor in order.
+
+One call at a time. A changed intent cancels it; a changed frame never does, because the screen is checked
+again when each command is dispatched. An active goal always has something pending: a call, a command,
+or a trigger for the next call. Otherwise it is ended with `goal_failed`.
+
+The picture is encoded ahead of the call that will carry it, while the user is still talking.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import json
+from collections import deque
+from collections.abc import Callable
+from dataclasses import dataclass, field, replace
+
+import httpx
+
+from deskpilot.infer.client import ModelError
+from deskpilot.infer.ledger import BudgetExceeded
+from deskpilot.infer.parser import CONTROL, LineParser, Parsed, Unparsed
+from deskpilot.infer.prompt import build_request, wants_image
+from deskpilot.state import Command, Executor, Intent, ModelClient, Slot, Snapshot, normalise, now_ns
+
+MS = 1_000_000
+RECALL_REASONS = frozenset({"gone", "covered", "disabled", "patch_mismatch"})
+YES = frozenset({"yes", "yeah", "yep", "yes please", "confirm", "go ahead", "do it", "send it"})
+NO = frozenset({"no", "dont", "no dont"})
+
+
+@dataclass(frozen=True)
+class Config:
+    silence_ms: int = 150  # a partial is enough after this much silence
+    max_calls_before_final: int = 2
+    max_retry_after_ms: int = 3_000  # a longer wait is not worth retrying
+    min_call_gap_ms: int = 250
+    settle_timeout_ms: int = 400
+    wait_timeout_ms: int = 2_000
+    max_calls_per_goal: int = 15
+    max_goal_s: int = 60
+    confirm_window_ms: int = 10_000  # to start saying yes
+    deadline_ms: int = 5_000  # after the call started
+    max_tokens: int = 200
+    sendable_wait_ms: int = 2_000  # for a snapshot that may be sent
+    preencode_gap_ms: int = 250  # between two encodes made ahead of a call
+    warmup: bool = False
+    warmup_gap_ms: int = 2_000
+
+
+class Clock:
+    now_ns = staticmethod(now_ns)
+
+    async def sleep(self, seconds: float) -> None:
+        await asyncio.sleep(seconds)
+
+
+@dataclass
+class _Goal:
+    number: int = -1
+    active: bool = False
+    calls: int = 0
+    t_first_call_ns: int | None = None
+    history: list[str] = field(default_factory=list)
+    force_image: bool = False
+    final: bool = False  # the utterance is complete
+    retried: bool = False  # one retry, until a command runs again
+    retry_at_ns: int = 0
+    instruction: str | None = None  # kept when the goal goes on after a spoken "yes"
+
+
+@dataclass
+class _Pending:
+    """An irreversible command waiting for the user's yes."""
+
+    command: Command
+    description: str
+    turn: _Turn
+    goal: _Goal
+    expires_ns: int
+
+
+@dataclass
+class _Turn:
+    """One model call and the commands it produced."""
+
+    gen: int
+    snapshot: Snapshot
+    rev: int
+    goal: int
+    t_start_ns: int
+    with_image: bool
+    text: str  # the instruction the model was given
+    queue: deque = field(default_factory=deque)
+    streaming: bool = True
+    closed: bool = False  # nothing more from this call may run
+    executed: int = 0
+    t_executed_ns: int = 0
+    error: Exception | None = None
+    unparsed: bool = False
+
+
+class Scheduler:
+    def __init__(
+        self,
+        intents: Slot[Intent],
+        snapshots: Slot[Snapshot],
+        model: ModelClient,
+        executor: Executor,
+        emit: Callable[..., None] = lambda ev, t_ns=None, **extra: None,
+        config: Config | None = None,
+        clock: Clock | None = None,
+        scene: str = "",
+        on_call: Callable[[Snapshot], None] = lambda snapshot: None,
+    ) -> None:
+        self.intents = intents
+        self.snapshots = snapshots
+        self.model = model
+        self.executor = executor
+        self.emit = emit
+        self.config = config or Config()
+        self.clock = clock or Clock()
+        self.scene = scene
+        self.on_call = on_call  # told which snapshot each call is about
+        self._pending: _Pending | None = None
+
+        self.gen = 0
+        self.goal = _Goal()
+        self._rev = -1
+        self._trigger: str | None = None
+        self._t_trigger_ns = 0  # when the event behind triggers b and d happened
+        self._seq_trigger = 0
+        self._t_private_ns: int | None = None  # since when a call has waited for a sendable snapshot
+        self._last_call_ns: int | None = None
+        self._turn: _Turn | None = None
+        self._stream_task: asyncio.Task | None = None
+        self._command_id = 0
+        self._t_onset_seen = -1
+        self._t_warm_ns: int | None = None
+        self._warm_task: asyncio.Task | None = None
+        self._encode_task: asyncio.Task | None = None
+        self._t_encode_ns: int | None = None
+        self._encoded_ahead = False  # something is ready for the current utterance or goal
+        self._wake = asyncio.Event()  # the call loop has something to look at
+        self._work = asyncio.Event()  # the dispatcher has something to look at
+
+    async def run(self) -> None:
+        tasks = [
+            asyncio.create_task(self._watch(self.intents)),
+            asyncio.create_task(self._watch(self.snapshots)),
+            asyncio.create_task(self._dispatch()),
+        ]
+        try:
+            while True:
+                self._wake.clear()
+                self._sync_intent()
+                delays = [d for d in (self._step(), self._preencode()) if d is not None]
+                await self._sleep(min(delays, default=None))
+                for task in [*tasks, self._stream_task, self._encode_task]:
+                    if task and task.done() and not task.cancelled():
+                        task.result()  # a crash in a task must not pass silently
+        finally:
+            tasks += [t for t in (self._stream_task, self._warm_task, self._encode_task) if t]
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+    # --- inputs ---
+
+    async def _watch(self, slot: Slot) -> None:
+        version = 0
+        while True:
+            version = await slot.changed(version)
+            self._wake.set()
+            self._work.set()
+
+    def _sync_intent(self) -> None:
+        intent = self.intents.get()
+        if intent is None:
+            return
+        if self.config.warmup:
+            self._maybe_warm(intent)
+        if intent.rev != self._rev:
+            self._new_rev(intent)
+        if intent.state in ("FINAL", "IDLE"):
+            self.goal.final = True
+        if self._pending:
+            self._check_confirmation(intent)
+
+    def _check_confirmation(self, intent: Intent) -> None:
+        """Only the next utterance, as a whole, can confirm; anything else discards the command."""
+        pending = self._pending
+        if intent.rev == pending.command.rev:
+            return  # still the utterance that asked for it
+        text = normalise(intent.text)
+        could_answer = any(a == text or a.startswith(f"{text} ") for a in YES | NO) or not text
+        if intent.relation == "cancels" or intent.t_onset_ns > pending.expires_ns or not could_answer:
+            self._pending = None
+        elif intent.state in ("FINAL", "IDLE"):
+            self._pending = None
+            if text in YES:
+                self._resume(pending, intent)
+            elif text in NO:  # an answer, not an instruction: nothing to ask the model
+                self.goal.active = False
+                self._trigger = None
+
+    def _resume(self, pending: _Pending, intent: Intent) -> None:
+        """Run the confirmed command, then go on with the goal it belonged to."""
+        self.goal = _Goal(
+            number=intent.goal,
+            active=True,
+            calls=pending.goal.calls,
+            history=pending.goal.history,
+            final=True,
+            instruction=pending.turn.text,
+        )
+        self._trigger = None
+        self.gen += 1
+        now = self.clock.now_ns()
+        command = replace(
+            pending.command,
+            gen=self.gen,
+            rev=intent.rev,
+            goal=intent.goal,
+            t_emitted_ns=now,
+            deadline_ns=now + self.config.deadline_ms * MS,
+            confirmed=True,
+        )
+        turn = replace(pending.turn, gen=self.gen, rev=intent.rev, goal=intent.goal, t_start_ns=now)
+        turn.queue = deque([(command, pending.description)])
+        turn.streaming = turn.closed = turn.unparsed = False
+        turn.executed, turn.error = 0, None
+        self._turn = turn
+        self._work.set()
+
+    def _new_rev(self, intent: Intent) -> None:
+        self._rev = intent.rev
+        if intent.goal != self.goal.number:
+            self.goal = _Goal(number=intent.goal)
+        self._cancel()
+        self._t_private_ns = None
+        wanted = intent.relation != "cancels" and intent.state != "IDLE" and bool(intent.text.strip())
+        self.goal.active = wanted
+        self.goal.retried = False
+        self.goal.instruction = None
+        self._trigger = "a" if wanted else None
+
+    def _cancel(self) -> None:
+        """The intent changed: nothing from earlier calls may run."""
+        self.gen += 1
+        self._stop_turn()
+        self.executor.cancel_before(self.gen)
+
+    def _stop_turn(self) -> None:
+        if self._turn:
+            self._turn.closed = True
+            self._turn.queue.clear()
+        if self._stream_task and not self._stream_task.done():
+            self._stream_task.cancel()
+        self._work.set()
+
+    # --- when to call ---
+
+    def _step(self) -> float | None:
+        """Start a call if one is due. Returns the seconds until it is, or None to wait for an event."""
+        snapshot = self.snapshots.get()
+        if not self.goal.active or self._trigger is None or snapshot is None or self._pending:
+            return None
+        now = self.clock.now_ns()
+        cfg = self.config
+        if not self.goal.final and self.goal.calls >= cfg.max_calls_before_final:
+            return None  # the rest of the sentence is worth more than another guess
+        due = self._due_ns(snapshot, now)
+        if self._last_call_ns is not None:
+            due = max(due, self._last_call_ns + cfg.min_call_gap_ms * MS)
+        if due > now:
+            return (due - now) / 1e9
+        if not snapshot.sendable:
+            if self._t_private_ns is None:
+                self._t_private_ns = now
+            left = self._t_private_ns + cfg.sendable_wait_ms * MS - now
+            if left > 0:
+                return left / 1e9
+            self._fail("screen is private")
+            return None
+        self._t_private_ns = None
+        first = self.goal.t_first_call_ns
+        out_of_time = first is not None and now - first >= cfg.max_goal_s * 1000 * MS
+        if self.goal.calls >= cfg.max_calls_per_goal or out_of_time:
+            self._fail("goal_limit")
+            return None
+        self._start_call(snapshot, now)
+        return None
+
+    def _due_ns(self, snapshot: Snapshot, now: int) -> int:
+        cfg = self.config
+        if self._trigger == "a":
+            intent = self.intents.get()
+            if intent.state in ("STABLE", "FINAL"):
+                return now
+            return intent.t_last_speech_ns + cfg.silence_ms * MS
+        if self._trigger == "b":
+            if snapshot.settled and snapshot.t_capture_ns > self._t_trigger_ns:
+                return now
+            return self._t_trigger_ns + cfg.settle_timeout_ms * MS
+        if self._trigger == "d":
+            if snapshot.settled and snapshot.seq > self._seq_trigger:
+                return now
+            return self._t_trigger_ns + cfg.wait_timeout_ms * MS
+        if self._trigger == "e":
+            return self.goal.retry_at_ns
+        return now  # c
+
+    def _start_call(self, snapshot: Snapshot, now: int) -> None:
+        intent = self.intents.get()
+        trigger, self._trigger = self._trigger, None
+        index = self.goal.calls
+        self.goal.calls += 1
+        if self.goal.t_first_call_ns is None:
+            self.goal.t_first_call_ns = now
+        self._last_call_ns = now
+        with_image = wants_image(call_index=index, elements=snapshot.elements, force=self.goal.force_image)
+        self.goal.force_image = False
+        self.gen += 1
+        text = self.goal.instruction or intent.text
+        turn = _Turn(self.gen, snapshot, intent.rev, intent.goal, now, with_image, text)
+        self.on_call(snapshot)
+        self._turn = turn
+        history = list(self.goal.history)
+        previous = self._stream_task
+        self._stream_task = asyncio.create_task(self._call(turn, history, index, trigger, previous))
+
+    # --- encoding ahead ---
+
+    def _preencode(self) -> float | None:
+        """Have the picture ready before the call needs it. Returns the seconds until an encode may start."""
+        intent, snapshot = self.intents.get(), self.snapshots.get()
+        speaking = intent is not None and intent.state == "SPEAKING"
+        if snapshot is None or not (speaking or self._next_call_needs_image(snapshot)):
+            self._encoded_ahead = False
+            return None
+        # the newest one at first; after that only a screen that has come to rest is worth it
+        worth = snapshot.settled or not self._encoded_ahead
+        if not (snapshot.sendable and worth):
+            return None
+        if snapshot.frame.encoded:
+            self._encoded_ahead = True
+            return None
+        if self._encode_task and not self._encode_task.done():
+            return None  # looked at again when it is done
+        now = self.clock.now_ns()
+        if self._t_encode_ns is not None:
+            due = self._t_encode_ns + self.config.preencode_gap_ms * MS
+            if due > now:
+                return (due - now) / 1e9
+        self._t_encode_ns = now
+        self._encoded_ahead = True
+        self._encode_task = asyncio.create_task(self._encode(snapshot))
+        return None
+
+    def _next_call_needs_image(self, snapshot: Snapshot) -> bool:
+        return self.goal.active and wants_image(
+            call_index=self.goal.calls, elements=snapshot.elements, force=self.goal.force_image
+        )
+
+    async def _encode(self, snapshot: Snapshot) -> None:
+        try:
+            await asyncio.to_thread(snapshot.frame.jpeg)
+        finally:
+            self._wake.set()
+
+    async def _call(self, turn, history, index, trigger, previous) -> None:
+        if previous:  # single flight: the cancelled call has to be gone first
+            await asyncio.wait([previous])
+        ids = {"seq": turn.snapshot.seq, "rev": turn.rev, "goal": turn.goal, "gen": turn.gen}
+        finish = "cancelled"
+        started = False
+        parser = LineParser()
+        try:
+            image, waited_ms = None, None
+            if turn.with_image:
+                t_encode = self.clock.now_ns()
+                image = await asyncio.to_thread(turn.snapshot.frame.jpeg)
+                waited_ms = round((self.clock.now_ns() - t_encode) / MS, 1)
+            request = build_request(
+                turn.snapshot,
+                turn.text,
+                history,
+                image,
+                scene=self.scene,
+                step=index,
+                max_tokens=self.config.max_tokens,
+            )
+            self.emit(
+                "call_start",
+                **ids,
+                trigger=trigger,
+                image_bytes=len(image or b""),
+                mode="image" if image else "text",
+                encode_wait_ms=waited_ms,
+            )
+            started = True
+            async with contextlib.aclosing(self.model.stream(request)) as stream:
+                async for chunk in stream:
+                    if finish == "cancelled":
+                        self.emit("first_token", **ids)
+                        finish = "streaming"
+                    for item in parser.feed(chunk):
+                        self._accept(turn, item, ids)
+                    if turn.closed:
+                        break
+            finish = "cancelled" if turn.closed else "ok"
+        except (BudgetExceeded, ModelError, httpx.HTTPError) as error:
+            turn.error = error
+            finish = f"error: {error}"[:200]
+        except asyncio.CancelledError:
+            finish = "cancelled"
+            raise
+        finally:
+            turn.streaming = False
+            if started:
+                stats = getattr(self.model, "last_stats", None)
+                self.emit("call_end", **ids, finish=finish, usage=stats.usage if stats else None)
+            self._work.set()
+            self._wake.set()
+
+    def _accept(self, turn: _Turn, item: Parsed | Unparsed, ids: dict) -> None:
+        if turn.closed:
+            return
+        if isinstance(item, Unparsed):
+            turn.unparsed = True
+            self.emit("guard", **ids, outcome="dropped", reason="unparseable", line=item.line[:100])
+            return
+        args = item.args
+        if item.verb == "click_xy":  # screenshot pixels to physical pixels
+            args = turn.snapshot.frame.to_screen(*args)
+        self._command_id += 1
+        command = Command(
+            id=self._command_id,
+            gen=turn.gen,
+            seq=turn.snapshot.seq,
+            rev=turn.rev,
+            goal=turn.goal,
+            verb=item.verb,
+            args=args,
+            target=item.target,
+            t_emitted_ns=self.clock.now_ns(),
+            deadline_ns=turn.t_start_ns + self.config.deadline_ms * MS,
+        )
+        self.emit("cmd_emitted", **ids, cmd=command.id, verb=command.verb)
+        turn.queue.append((command, self._describe(turn.snapshot, item)))
+        self._work.set()
+
+    @staticmethod
+    def _describe(snapshot: Snapshot, item: Parsed) -> str:
+        """The line as it goes into the history, with the element's name if it has one."""
+        for el in snapshot.elements:
+            if el.id == item.target:
+                return f'{item.line}  ({el.role} "{" ".join(el.name.split())[:40]}")'
+        return item.line
+
+    # --- dispatch ---
+
+    async def _dispatch(self) -> None:
+        finished: _Turn | None = None
+        while True:
+            self._work.clear()
+            turn = self._turn
+            if turn and turn is not finished:
+                while turn.queue and not turn.closed:
+                    await self._run_next(turn)
+                if not turn.streaming and not turn.queue:
+                    finished = turn
+                    self._finish(turn)
+                    continue
+            if self._turn is turn:
+                await self._work.wait()
+
+    async def _run_next(self, turn: _Turn) -> None:
+        command, description = turn.queue[0]
+        if command.verb in CONTROL:
+            turn.queue.popleft()
+            self._control(turn, command.verb)
+            return
+        version = self.intents.version
+        self._sync_intent()  # a new rev must cancel before anything is sent
+        if turn.closed:
+            return
+        receipt = await self.executor.submit(command)
+        reason, _, typed = receipt.reason.partition(" typed=")
+        if typed and turn.goal == self.goal.number:  # stopped part way: the model has to know
+            text = command.args[0]
+            self.goal.history.append(
+                f"type {command.target} {json.dumps(text[: int(typed)])}"
+                f"  (stopped after {typed} of {len(text)} characters)"
+            )
+        if receipt.outcome == "executed":
+            # recorded even if the intent changed meanwhile: it did happen
+            if turn.goal == self.goal.number:
+                self.goal.history.append(description)
+            turn.executed += 1
+            turn.t_executed_ns = receipt.t_ns
+            if turn.goal == self.goal.number:
+                self.goal.retried = False
+        if turn.closed:
+            return
+        if receipt.outcome == "held":  # try again when the intent changes
+            while not turn.closed and self.intents.version <= version:
+                self._work.clear()
+                await self._work.wait()
+            return
+        turn.queue.popleft()
+        if receipt.outcome == "executed":
+            return
+        # dropped, or waiting for a confirmation: the rest of this call goes too
+        self._stop_turn()
+        if reason in RECALL_REASONS:
+            self.goal.force_image = reason == "patch_mismatch"
+            self._trigger = "c"
+        elif receipt.outcome == "needs_confirm":
+            self.goal.active = False  # paused until the user answers
+            expires = self.clock.now_ns() + self.config.confirm_window_ms * MS
+            self._pending = _Pending(command, description, turn, self.goal, expires)
+        elif reason == "user_override":
+            self.goal.active = False  # paused
+        elif reason == "late":
+            self._retry(turn, "late")
+        else:
+            self._fail(reason)
+        self._wake.set()
+
+    def _control(self, turn: _Turn, verb: str) -> None:
+        if verb == "wait":
+            self.goal.force_image = True
+            self._trigger = "d"
+            self._t_trigger_ns = self.clock.now_ns()
+            self._seq_trigger = turn.snapshot.seq
+        else:  # done, none
+            self.goal.active = False
+        self._stop_turn()
+        self._wake.set()
+
+    def _finish(self, turn: _Turn) -> None:
+        """The stream has ended and every command has run."""
+        if turn.closed:
+            return
+        if turn.executed:
+            self._trigger = "b"
+            self._t_trigger_ns = turn.t_executed_ns
+        elif turn.error:
+            self._call_failed(turn)
+        else:  # nothing in the answer could be run
+            self._fail("unparseable" if turn.unparsed else "no_commands")
+        self._wake.set()
+
+    # --- failures ---
+
+    def _call_failed(self, turn: _Turn) -> None:
+        """Retry a rate limit, server or network failure once; anything else ends the goal."""
+        error = turn.error
+        reason = str(error)
+        transient = isinstance(error, httpx.HTTPError) or (
+            isinstance(error, ModelError) and (error.status in (200, 429) or error.status >= 500)
+        )  # 200: an error sent inside the stream
+        wait_s = getattr(error, "retry_after_s", None) or 0
+        if transient and wait_s * 1000 <= self.config.max_retry_after_ms:
+            self._retry(turn, reason, wait_s)
+        else:
+            self._fail(reason)
+
+    def _retry(self, turn: _Turn, reason: str, wait_s: float = 0) -> None:
+        if self.goal.retried:
+            self._fail(reason)
+            return
+        self.goal.retried = True
+        self.goal.force_image = turn.with_image  # the lost call's picture is still needed
+        self.goal.retry_at_ns = self.clock.now_ns() + round(wait_s * 1e9)
+        self._trigger = "e"
+
+    def _fail(self, reason: str) -> None:
+        self.goal.active = False
+        self._trigger = None
+        self.emit("goal_failed", goal=self.goal.number, gen=self.gen, reason=reason[:200])
+
+    # --- warm-up and waiting ---
+
+    def _maybe_warm(self, intent: Intent) -> None:
+        if intent.state != "SPEAKING" or intent.t_onset_ns == self._t_onset_seen:
+            return
+        self._t_onset_seen = intent.t_onset_ns
+        now = self.clock.now_ns()
+        snapshot = self.snapshots.get()
+        recent = self._t_warm_ns is not None and now - self._t_warm_ns < self.config.warmup_gap_ms * MS
+        busy = self._warm_task is not None and not self._warm_task.done()
+        if snapshot is None or not snapshot.sendable or recent or busy:
+            return
+        self._t_warm_ns = now
+        self._warm_task = asyncio.create_task(self._warm(snapshot))
+
+    async def _warm(self, snapshot: Snapshot) -> None:
+        image = await asyncio.to_thread(snapshot.frame.jpeg)
+        request = build_request(snapshot, "", [], image, scene=self.scene)
+        self.emit("warm_start", seq=snapshot.seq)
+        with contextlib.suppress(BudgetExceeded, ModelError, httpx.HTTPError):
+            await self.model.warm(request)
+        self.emit("warm_end", seq=snapshot.seq)
+
+    async def _sleep(self, seconds: float | None) -> None:
+        """Until something happens, or for `seconds`."""
+        if seconds is None:
+            await self._wake.wait()
+            return
+        waiters = [asyncio.create_task(self._wake.wait()), asyncio.create_task(self.clock.sleep(seconds))]
+        try:
+            await asyncio.wait(waiters, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            for waiter in waiters:
+                waiter.cancel()

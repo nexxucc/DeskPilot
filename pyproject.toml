@@ -1,0 +1,39 @@
+[project]
+name = "deskpilot"
+version = "0.1.0"
+description = "A computer-use agent that watches the screen, listens, thinks and acts at the same time"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "dbus-next",
+    "evdev",
+    "httpx[http2]",
+    "numpy",
+    "onnxruntime",
+    "pillow",
+    "PyGObject",
+    "sherpa-onnx",
+    "sounddevice",
+    "soundfile",
+    "websockets",
+]
+
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/deskpilot"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]

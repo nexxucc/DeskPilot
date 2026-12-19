@@ -1,6 +1,6 @@
-"""The agent, wired together. Instructions are typed for now, one per line.
+"""The agent, wired together. Instructions are typed, one per line, or spoken with --voice.
 
-    python -m deskpilot.main --launch-browser [--url URL] [--replay BASE_URL] [--trace PATH]
+    python -m deskpilot.main --launch-browser [--url URL] [--voice] [--replay BASE_URL] [--trace PATH]
 
 The share prompt appears once, at start: pick the demo browser window. Pressing Escape twice on a physical
 keyboard stops everything.
@@ -12,7 +12,6 @@ import argparse
 import asyncio
 import contextlib
 import os
-import re
 import shutil
 import signal
 import subprocess
@@ -27,21 +26,11 @@ from deskpilot.execute.executor import Executor
 from deskpilot.execute.guards import SentFrames
 from deskpilot.infer.client import ModelClient, data_dir
 from deskpilot.infer.scheduler import Config, Scheduler
+from deskpilot.listen.stop import is_stop
 from deskpilot.observe.gate import ScreenWatcher, match_patch
 from deskpilot.observe.privacy import WindowProof
 from deskpilot.state import Intent, Slot, Snapshot, normalise, now_ns
 from deskpilot.trace import Tracer
-
-# A whole utterance only: "stop the music" is an instruction for the model.
-_STOP = re.compile(
-    r"(please )?(stop|wait|cancel|never ?mind|hold on|hold it|scratch that|"
-    r"(stop|cancel) (that|this|it|this task|that request|the last command|typing))"
-    r"( please| now| immediately)?"
-)
-
-
-def is_stop(text: str) -> bool:
-    return bool(_STOP.fullmatch(normalise(text)))
 
 
 @dataclass
@@ -220,6 +209,38 @@ def _read_stdin(queue: asyncio.Queue) -> None:
     loop.add_reader(fd, ready)
 
 
+def instructions(voice: bool, intents: Slot[Intent], emit: Callable[..., None]) -> list[asyncio.Task]:
+    """The jobs that fill `intents`; the first one is the source itself."""
+    if voice:
+        from deskpilot.listen.speech import MicSpeech
+
+        print("Listening. Give it a few seconds to load the speech models.", file=sys.stderr, flush=True)
+        return [asyncio.create_task(MicSpeech(emit=emit).run(intents))]  # it traces its own intents
+    typed = TypedSpeech()
+    _read_stdin(typed.lines)
+    print("Ready. Type an instruction.", file=sys.stderr, flush=True)
+    return [
+        asyncio.create_task(typed.run(intents)),
+        asyncio.create_task(trace_intents(intents, emit)),
+    ]
+
+
+async def _until_done(
+    agent: asyncio.Task, intents: Slot[Intent], voice: bool, emit: Callable[..., None]
+) -> None:
+    """Until the typed input ends. A listener or agent that fails stops the program with its error."""
+    jobs = [agent]
+    try:
+        jobs += instructions(voice, intents, emit)
+        done, _ = await asyncio.wait(jobs[:2], return_when=asyncio.FIRST_COMPLETED)
+        for job in done:
+            job.result()
+    finally:
+        for job in jobs:
+            job.cancel()
+        await asyncio.gather(*jobs, return_exceptions=True)
+
+
 async def _main(args: argparse.Namespace) -> None:
     from deskpilot.execute.input import Opener
 
@@ -232,8 +253,7 @@ async def _main(args: argparse.Namespace) -> None:
             try:
                 async with real_screen(args.port, on_kill=task.cancel) as screen:
                     await model.connect()
-                    typed, intents = TypedSpeech(), Slot()
-                    _read_stdin(typed.lines)
+                    intents = Slot()
                     agent = asyncio.create_task(
                         run_agent(
                             screen,
@@ -244,17 +264,7 @@ async def _main(args: argparse.Namespace) -> None:
                             tracer.emit,
                         )
                     )
-                    tracing = asyncio.create_task(trace_intents(intents, tracer.emit))
-                    print("Ready. Type an instruction.", file=sys.stderr, flush=True)
-                    speaking = asyncio.create_task(typed.run(intents))
-                    try:
-                        await asyncio.wait([agent, speaking], return_when=asyncio.FIRST_COMPLETED)
-                        if agent.done():
-                            agent.result()
-                    finally:
-                        for each in (agent, speaking, tracing):
-                            each.cancel()
-                        await asyncio.gather(agent, speaking, tracing, return_exceptions=True)
+                    await _until_done(agent, intents, args.voice, tracer.emit)
             finally:
                 await model.aclose()
     except asyncio.CancelledError:
@@ -269,6 +279,7 @@ def main() -> None:
     parser.add_argument("--launch-browser", action="store_true", help="start the demo-profile browser")
     parser.add_argument("--url", default="about:blank", help="page to open with --launch-browser")
     parser.add_argument("--port", type=int, default=DEMO_PORT, help="DevTools port of the demo browser")
+    parser.add_argument("--voice", action="store_true", help="listen on the microphone")
     parser.add_argument("--replay", help="base URL of a replay server instead of the live model")
     parser.add_argument("--trace", type=Path)
     asyncio.run(_main(parser.parse_args()))

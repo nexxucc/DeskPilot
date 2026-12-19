@@ -18,7 +18,8 @@ from deskpilot.infer.ledger import BudgetExceeded
 from deskpilot.infer.parser import parse_line
 from deskpilot.infer.prompt import build_request, wants_image
 from deskpilot.infer.scheduler import Config
-from deskpilot.main import is_stop, run_agent, trace_intents
+from deskpilot.listen.stop import is_stop
+from deskpilot.main import run_agent, trace_intents
 from deskpilot.state import Intent, Slot, now_ns
 from deskpilot.trace import Tracer
 

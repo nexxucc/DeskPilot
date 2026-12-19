@@ -5,7 +5,7 @@ python -m bench.report RUN_DIR [RUN_DIR ...]
 
 import argparse
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -35,12 +35,16 @@ def load(run_dirs: list[str | Path]) -> list[dict]:
             raise ValueError(
                 f"{mode} runs from different commits ({commits[mode]}, {commit}) cannot be pooled"
             )
-        latest = {r["run_id"]: r for r in read_results(directory)}
+        attempts = read_results(directory)
+        latest = {r["run_id"]: r for r in attempts}
+        discards = Counter(r["run_id"] for r in attempts if r["status"] == "discarded")
         for row in latest.values():
+            row["discards"] = discards[row["run_id"]]
             row["trace"] = directory / "traces" / f"{row['run_id']}.jsonl"
             row["planned"] = len(manifest["tasks"]) * manifest["repeats"]
             row["dir"] = str(directory)
             row["gap_ms"] = manifest.get("gap_ms", tasks.JOIN_GAP_MS)
+            row["stand_in"] = manifest.get("settings", {}).get("stand_in", False)
             rows.append(row)
     return rows
 
@@ -116,6 +120,8 @@ def _table(header: list[str], rows: list[list[str]]) -> str:
 
 def report(rows: list[dict]) -> str:
     out = []
+    if any(r.get("stand_in") for r in rows):
+        out.append("**STAND-IN MODEL: a wiring check. No number here says anything about a system.**")
     # the second sentence-gap case is a different condition: its own section, never pooled
     cases = sorted({(r["mode"] != "live", r.get("gap_ms", tasks.JOIN_GAP_MS)) for r in rows})
     for replayed, gap_ms in cases:
@@ -132,7 +138,7 @@ def report(rows: list[dict]) -> str:
         for row in of_mode:
             planned[row["system"]][row["dir"]] = row["planned"]
             if row["status"] != "ok":
-                excluded[row["status"]] += 1
+                excluded[f"{row['system']} {row['status']}"] += 1
                 continue
             series = row["system"] + (" (reflex)" if row.get("reflex") else "")
             groups[series, "all"].append(row)
@@ -182,6 +188,12 @@ def report(rows: list[dict]) -> str:
             "new speech."
             "\n\n" + _table(header, summary)
         )
+        thrown = Counter()
+        for row in of_mode:
+            thrown[row["system"]] += row.get("discards", 0)
+        if +thrown:
+            counts = ", ".join(f"{system} {n}" for system, n in sorted((+thrown).items()))
+            out.append(f"Discarded attempts (harness or rate limit, done again): {counts}")
         if excluded:
             out.append("Excluded runs: " + ", ".join(f"{n} {k}" for k, n in sorted(excluded.items())))
 

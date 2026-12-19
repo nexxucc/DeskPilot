@@ -43,3 +43,28 @@ def test_a_recorded_answer_keeps_the_element_list(tmp_path, monkeypatch):
     client._record(SimpleNamespace(context='e6 link "Harbour"'))
     saved = json.loads((tmp_path / "a.json").read_text())
     assert saved == {"chunks": [], "context": 'e6 link "Harbour"'}
+
+
+class Keys:
+    """A monitor that sees these gaps between Escape presses, firing as the real one does."""
+
+    def __init__(self, gaps):
+        self.gaps, self.closed = gaps, False
+
+    def start(self):
+        for gap in self.gaps:
+            self.on_escape(gap)
+            if gap is not None and gap <= 1.0:
+                self.on_kill()
+
+    def close(self):
+        self.closed = True
+
+
+async def test_the_kill_test_tells_a_slow_press_from_none(capsys):
+    slow = Keys([None, 1.4])
+    assert not await live_check.kill_test(0.05, slow)
+    out = capsys.readouterr().out
+    assert "1.40 s after" in out and "NOT passed" in out and slow.closed
+    assert await live_check.kill_test(0.05, Keys([None, 0.6]))
+    assert "PASSED" in capsys.readouterr().out

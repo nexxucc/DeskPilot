@@ -27,6 +27,9 @@ NAME = "deskpilot_mic"
 LEAD_S = 0.2  # silence sent first, while the playback stream is being linked
 # A stream that cannot reach its target must fail, never fall back to the real microphone or speakers.
 _STRICT = "{ node.dont-fallback = true node.dont-reconnect = true node.dont-move = true }"
+# Under load (speech models loading) 10 ms buffers lose and insert a few ms of audio: 4 of 10 plays damaged.
+# 20 ms or more: 0 of 10. The recorder asks what the listener asks; its arrival times are the clip's clock.
+_LATENCY = {"--playback": "100ms", "--record": "20ms"}
 _CHUNK = RATE // 100 * 2  # 10 ms of 16-bit samples, in bytes
 
 
@@ -193,7 +196,7 @@ class VirtualMic:
         return [
             "stdbuf", "-o0",  # unbuffered, or the recording arrives in 128 ms bursts
             "pw-cat", mode, "--raw", f"--rate={RATE}", "--channels=1", "--format=s16",
-            "--latency=10ms", f"--target={target}", f"--properties={_STRICT}", "-",
+            f"--latency={_LATENCY[mode]}", f"--target={target}", f"--properties={_STRICT}", "-",
         ]  # fmt: skip
 
     def _spawn(self, *cmd: str, **pipes) -> subprocess.Popen:

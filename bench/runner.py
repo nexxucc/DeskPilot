@@ -74,6 +74,10 @@ class RateLimited(Exception):
     """A call was refused for the per-minute limit: the run says nothing about the system."""
 
 
+class Disturbed(Exception):
+    """Something from outside got into the run, such as the user's mouse: it says nothing either."""
+
+
 LIMIT_TRIES = 3
 LIMIT_REASON = "rate limit"
 # a refusal as the model client, the call budget and the scheduler word it
@@ -215,7 +219,7 @@ async def _one(out: Path, spec: RunSpec, execute: Execute) -> dict:
     if trace_path.exists():
         attempt = len(list(trace_path.parent.glob(f"{spec.run_id}.attempt-*"))) + 1
         trace_path.rename(trace_path.with_name(f"{spec.run_id}.attempt-{attempt}"))
-    limited = False
+    limited, disturbed = False, ""  # reasons to discard the run
     with Tracer(trace_path, spec.run_id) as tracer:
         try:
             page = await execute(spec, tracer)
@@ -224,10 +228,14 @@ async def _one(out: Path, spec: RunSpec, execute: Execute) -> dict:
             raise
         except RateLimited:
             limited, result = True, {}
+        except Disturbed as error:
+            disturbed, result = str(error), {}
         except Exception as error:  # the system under test failed: that counts against it
             result = {"status": "ok", "outcome": "error", "reason": repr(error)[:300]}
     if limited or rate_limited(read_trace(trace_path), result):
         return {"status": "discarded", "reason": LIMIT_REASON}
+    if disturbed:
+        return {"status": "discarded", "reason": disturbed, "again": True}
     return result
 
 
@@ -265,12 +273,14 @@ async def run_matrix(
     for spec in plan(matrix):
         if spec.run_id in finished:
             continue
-        for attempt in range(LIMIT_TRIES):
-            if attempt:
-                await asyncio.sleep(limit_wait_s)
+        wait_s = 0.0
+        for _ in range(LIMIT_TRIES):
+            await asyncio.sleep(wait_s)
             if pace:
                 await pace(spec)
             result = await _one(out, spec, execute)
+            limited = result.get("reason") == LIMIT_REASON
+            again, wait_s = result.pop("again", limited), limit_wait_s if limited else 0.0
             row = {**asdict(spec), "mode": matrix.mode, **result}
             with (out / "results.jsonl").open("a+") as f:
                 f.seek(0, 2)
@@ -279,6 +289,6 @@ async def run_matrix(
                     if f.read(1) != "\n":
                         f.write("\n")
                 f.write(json.dumps(row) + "\n")
-            if result.get("reason") != LIMIT_REASON:
+            if not again:
                 break
     return read_results(out)

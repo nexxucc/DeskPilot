@@ -16,10 +16,15 @@ class Ears:
         self.emit, self.heard = emit, asyncio.Queue()
 
     async def run(self, out):
+        rev, last = 0, ""
         while True:
             text = await self.heard.get()
-            out.put(Intent(1, 1, text, "FINAL", "new", 0, 0))
-            self.emit("intent", 5, text=text)
+            if rev:  # as the real one: new speech first repeats the last text
+                out.put(Intent(rev, rev, last, "SPEAKING", "new", 0, 0))
+                self.emit("intent", 4, rev=rev, text=last)
+            rev, last = rev + 1, text
+            out.put(Intent(rev, rev, text, "FINAL", "new", 0, 0))
+            self.emit("intent", 5, rev=rev, text=text)
 
 
 async def test_one_listener_serves_each_run_in_turn():
@@ -42,11 +47,12 @@ async def test_one_listener_serves_each_run_in_turn():
     tracer = SimpleNamespace(emit=lambda ev, t_ns=None, **extra: traced.append((ev, t_ns)))
     async with voice.Voice(listener, mic, clips) as heard:
         assert traced == []  # the warm-up belongs to no run
-        intents = Slot()
+        intents, seen = Slot(), []
+        intents.put = lambda intent, put=intents.put: (seen.append(intent.text), put(intent))
         async with heard.run(intents, tracer.emit):
             await heard.speak(("Click it.",), tracer, 400, 3)
             await asyncio.sleep(0.05)
-        assert intents.get().text == "Click it. take 3"
+        assert seen == ["Click it. take 3"]  # never the warm-up sentence
         assert sorted(traced) == [("intent", 5), ("speech_end_truth", 123)]
 
 

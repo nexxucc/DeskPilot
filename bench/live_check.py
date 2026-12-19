@@ -2,10 +2,12 @@
 
     python -m bench.live_check               real desktop, live model (run it under the desktop lock)
     python -m bench.live_check --rehearse    the same steps headless with a stand-in model
+    ... --voice                              either one with recorded clips heard through a virtual microphone
+    python -m bench.live_check --kill-test   only the kill switch: no browser, no model, nothing is moved
 
 Four tasks on our own local pages, at most six model calls, at most three minutes once the window is shared.
-Instructions are scripted: typing Enter in a terminal would count as the user taking over, and the terminal
-would have the keyboard. Escape pressed twice stops everything.
+Instructions are scripted or recorded, never typed: Enter in a terminal would count as the user taking over,
+and the terminal would have the keyboard. Escape pressed twice stops everything.
 """
 
 import argparse
@@ -19,6 +21,7 @@ import traceback
 from pathlib import Path
 
 from bench import headless, runner
+from bench import voice as spoken
 from bench.execute import OURS, Run
 from bench.oracle import Oracle
 from bench.replay import ReplayServer
@@ -38,6 +41,7 @@ IMAGE_GAP_S = 25.0  # few calls with a picture are allowed in a minute
 MAX_S = 180.0  # from the moment the window is shared
 COUNTDOWN_S = 8
 KILL_TEST_S = 10.0
+KILL_TEST_WAIT_S = 20.0  # for the test of its own
 REHEARSAL_DELAYS = {
     "ttft_ns": {"image": [400_000_000], "text": [200_000_000]},
     "gap_ns": [5_000_000],
@@ -195,25 +199,63 @@ async def check(run: Run, out: Path, made: list, images: list, gap_s: float = IM
         earlier = len(images)
         await require_front(run.stage)
         spec = runner.RunSpec(f"smoke{number}", OURS, task, 0, 100 + number)
-        path = out / f"{spec.run_id}.jsonl"
-        with Tracer(path, spec.run_id) as tracer:
-            page = await run(spec, tracer)
-            # a stand-in answer is judged here too: the run is a wiring check either way
-            page = runner.PageData(page.events, page.offset_start_ns, page.offset_end_ns)
-            results[task] = runner.evaluate(spec, page, path, tracer)
+        for attempt in range(2):  # a fault of our own microphone is not the agent's: once more
+            path = out / f"{spec.run_id}{'-again' * attempt}.jsonl"
+            with Tracer(path, spec.run_id) as tracer:
+                try:
+                    page = await run(spec, tracer)
+                except runner.Disturbed as error:
+                    results[task] = {"status": "discarded", "reason": str(error)}
+                    print(f"{task}: discarded: {error}", flush=True)
+                    continue
+                # a stand-in answer is judged here too: the run is a wiring check either way
+                page = runner.PageData(page.events, page.offset_start_ns, page.offset_end_ns)
+                results[task] = runner.evaluate(spec, page, path, tracer)
+            break
         print(f"{task}: {describe(results[task], read_trace(path))}", flush=True)
     return results
 
 
-async def rehearse(out: Path) -> tuple[dict[str, dict], list]:
+def show_escape(gap_s: float | None) -> None:
+    since = "" if gap_s is None else f", {gap_s:.2f} s after the one before"
+    print(f"  Escape seen{since}", flush=True)
+
+
+async def kill_test(timeout_s: float = KILL_TEST_WAIT_S, monitor=None) -> bool:
+    """Watch the physical keyboard and nothing else, until Escape is pressed twice in time."""
+    from deskpilot.execute.input import KILL_WITHIN_S, TakeoverMonitor
+
+    passed = asyncio.Event()
+    monitor = monitor or TakeoverMonitor()
+    monitor.on_kill, monitor.on_escape = passed.set, show_escape
+    monitor.start()
+    try:
+        print(f"Press Escape twice, less than {KILL_WITHIN_S:.1f} s apart.", flush=True)
+        async with asyncio.timeout(timeout_s):
+            await passed.wait()
+    except TimeoutError:
+        print(f"NOT passed: no double press within {timeout_s:.0f} s.")
+        return False
+    finally:
+        monitor.close()
+    print("PASSED")
+    return True
+
+
+def heard(voice: bool):
+    """The recorded voice for a whole run, or None for scripted instructions."""
+    return spoken.recorded() if voice else contextlib.nullcontext()
+
+
+async def rehearse(out: Path, voice: bool = False) -> tuple[dict[str, dict], list]:
     """The same steps with nothing of the desktop: headless browser and stand-in model."""
     oracle, scenes, made, images = Oracle(), SceneServer().start(), [], []
     replay = ReplayServer({}, REHEARSAL_DELAYS, allow_synthetic=True, answer=oracle).start()
     try:
-        async with headless.headless_stage() as stage:
+        async with headless.headless_stage() as stage, heard(voice) as ears:
             await check_pointer(stage, scenes)
             client = lambda: Capped(made, images=images, base_url=replay.base_url)  # noqa: E731
-            run = Run(stage, scenes, replay, oracle, idle_s=1.0, client=client, measuring=False)
+            run = Run(stage, scenes, replay, oracle, idle_s=1.0, client=client, voice=ears, measuring=False)
             return await check(run, out, made, images, gap_s=0), made
     finally:
         replay.stop()
@@ -253,18 +295,13 @@ def _devices_left() -> list[str]:
     return names
 
 
-async def desktop(out: Path) -> None:
-    record = data_dir() / "fixtures" / "live-check"
-    await Capped([]).aclose()  # fails now, not later, if there is no API key
-    task = asyncio.current_task()
-    made: list = []
-    images: list = []
-    scenes = SceneServer().start()
-    browser = None
+@contextlib.asynccontextmanager
+async def shared_browser(scenes, on_kill):
+    """A stage on the real desktop: our own browser, shared by the user, in front and the pointer proven."""
+    browser = await _start_browser()
     try:
-        browser = await _start_browser()
         print("In the share prompt pick the demo browser window, titled 'about:blank ...'.", flush=True)
-        async with real_screen(DEMO_PORT, on_kill=task.cancel) as screen:
+        async with real_screen(DEMO_PORT, on_kill=on_kill) as screen:
             print("Capture proof: ok.", flush=True)
             targets = await asyncio.to_thread(elements_cdp._get_json, DEMO_PORT, "/json/list")
             target = next(t for t in targets if t["type"] == "page")
@@ -275,23 +312,34 @@ async def desktop(out: Path) -> None:
                 for left in range(COUNTDOWN_S, 0, -1):
                     print(f"  {left}", flush=True)
                     await asyncio.sleep(1)
-                async with asyncio.timeout(MAX_S):
-                    await require_front(stage)
-                    await check_pointer(stage, scenes)
-                    client = lambda: Capped(made, images=images, record_dir=record)  # noqa: E731
-                    run = Run(stage, scenes, client=client, max_s=12.0, measuring=False)
-                    await check(run, out, made, images)
-                print(
-                    f"Now test the kill switch: press Escape twice (within {KILL_TEST_S:.0f} s).", flush=True
-                )
-                await asyncio.sleep(KILL_TEST_S)
-                print("Escape twice was NOT seen.")
+                await require_front(stage)
+                await check_pointer(stage, scenes)
+                yield stage
             finally:
                 await session.close()
     finally:
+        stop_browser(browser)
+
+
+async def desktop(out: Path, voice: bool = False) -> None:
+    record = data_dir() / "fixtures" / "live-check"
+    await Capped([]).aclose()  # fails now, not later, if there is no API key
+    task = asyncio.current_task()
+    made: list = []
+    images: list = []
+    scenes = SceneServer().start()
+    try:
+        async with heard(voice) as ears, shared_browser(scenes, task.cancel) as stage:
+            async with asyncio.timeout(MAX_S):
+                client = lambda: Capped(made, images=images, record_dir=record)  # noqa: E731
+                run = Run(stage, scenes, client=client, max_s=12.0, voice=ears, measuring=False)
+                await check(run, out, made, images)
+            print(f"Now test the kill switch: press Escape twice (within {KILL_TEST_S:.0f} s).", flush=True)
+            stage.screen.takeover.on_escape = show_escape
+            await asyncio.sleep(KILL_TEST_S)
+            print("Escape twice was NOT seen.")
+    finally:
         scenes.stop()
-        if browser:
-            stop_browser(browser)
         await asyncio.sleep(0.3)
         left = _devices_left()
         print(f"Input devices released: {'yes' if not left else f'NO, still there: {left}'}")
@@ -301,15 +349,19 @@ async def desktop(out: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--rehearse", action="store_true", help="headless, stand-in model, no desktop")
+    parser.add_argument("--voice", action="store_true", help="instructions from recorded clips, heard")
+    parser.add_argument("--kill-test", action="store_true", help="only try the kill switch")
     args = parser.parse_args()
+    if args.kill_test:
+        sys.exit(0 if asyncio.run(kill_test()) else 1)
     prefix = "rehearsal-" if args.rehearse else ""
     out = data_dir() / "tmp" / "live-check" / f"{prefix}{int(time.time())}"
     try:
         if args.rehearse:
-            _, made = asyncio.run(rehearse(out))
+            _, made = asyncio.run(rehearse(out, args.voice))
             print(f"Rehearsal only. {len(made)} stand-in calls. Traces in {out}")
         else:
-            asyncio.run(desktop(out))
+            asyncio.run(desktop(out, args.voice))
     except asyncio.CancelledError:
         print("Stopped by Escape twice.")
     except TimeoutError:

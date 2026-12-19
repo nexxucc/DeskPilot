@@ -18,7 +18,7 @@ from deskpilot.observe import hypr
 
 NAME_PREFIX = "deskpilot"
 RESCAN_S = 2.0
-KILL_WITHIN_S = 0.4
+KILL_WITHIN_S = 1.0
 
 _PLAIN = {
     " ": "SPACE", "-": "MINUS", "=": "EQUAL", "[": "LEFTBRACE", "]": "RIGHTBRACE", ";": "SEMICOLON",
@@ -176,11 +176,14 @@ class TakeoverMonitor:
     """Watches the physical pointer and keyboard. Implements the executor's `Takeover`.
 
     `on_kill` is the kill switch: Escape pressed twice on a physical keyboard. It runs on the event loop,
-    independent of the model and of speech.
+    independent of the model and of speech. `on_escape` is told of every Escape press, with the seconds
+    since the one before (None for the first), so that a test can show what was seen.
     """
 
     def __init__(self, on_kill: Callable[[], None] | None = None) -> None:
         self.on_kill = on_kill
+        self.on_escape: Callable[[float | None], None] | None = None
+        self._pressed_at: float | None = None
         self._escape_at = float("-inf")
         self._devices: dict[str, InputDevice] = {}
         self._skipped: set[str] = set()  # paths already seen to be something else
@@ -227,6 +230,9 @@ class TakeoverMonitor:
             self._drop(path)
 
     def _escape(self, at: float) -> None:
+        if self.on_escape is not None:
+            self.on_escape(None if self._pressed_at is None else at - self._pressed_at)
+        self._pressed_at = at
         if at - self._escape_at <= KILL_WITHIN_S:
             self._escape_at = float("-inf")  # a third press does not fire again
             if self.on_kill is not None:

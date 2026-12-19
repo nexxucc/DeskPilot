@@ -95,10 +95,20 @@ def kills(presses):
 def test_escape_twice_quickly_is_the_kill_switch():
     esc = E.KEY_ESC
     assert kills([(10.0, esc, 1), (10.05, esc, 0), (10.3, esc, 1)]) == 1
-    assert kills([(10.0, esc, 1), (10.5, esc, 1)]) == 0
+    assert kills([(10.0, esc, 1), (10.9, esc, 1)]) == 1
+    assert kills([(10.0, esc, 1), (11.2, esc, 1)]) == 0
     assert kills([(10.0, esc, 1), (10.25, esc, 2), (10.3, esc, 2)]) == 0  # held down
-    assert kills([(10.0, esc, 1), (10.2, E.KEY_A, 1), (10.9, esc, 1)]) == 0
+    assert kills([(10.0, esc, 1), (10.2, E.KEY_A, 1), (11.9, esc, 1)]) == 0
     assert kills([(10.0, esc, 1), (10.2, esc, 1), (10.3, esc, 1)]) == 1
+
+
+def test_every_escape_press_is_reported_with_its_gap():
+    gaps = []
+    monitor = TakeoverMonitor()
+    monitor.on_escape = gaps.append
+    monitor._devices["kb"] = FakeKeyboard([(10.0, E.KEY_ESC, 1), (10.1, E.KEY_ESC, 2), (11.5, E.KEY_ESC, 1)])
+    monitor._drain("kb")
+    assert gaps == [None, pytest.approx(1.5)]
 
 
 def test_no_input_seen_yet():

@@ -1,6 +1,8 @@
 """Turn run directories into tables. Live and replayed runs are reported separately, never pooled.
 
 python -m bench.report RUN_DIR [RUN_DIR ...]
+
+A directory that holds parts (part-a, part-b) stands for all of them; parts get sections of their own.
 """
 
 import argparse
@@ -28,7 +30,11 @@ def load(run_dirs: list[str | Path]) -> list[dict]:
     """The latest row of every run, with its trace and planned count."""
     rows: list[dict] = []
     commits: dict[str, str] = {}
-    for directory in map(Path, run_dirs):
+    directories = []
+    for given in map(Path, run_dirs):
+        parts = [] if (given / "manifest.json").exists() else sorted(given.glob("part-*"))
+        directories += parts or [given]
+    for directory in directories:
         manifest = json.loads((directory / "manifest.json").read_text())
         mode, commit = manifest["mode"], manifest["commit"]
         if commits.setdefault(mode, commit) != commit:
@@ -45,6 +51,7 @@ def load(run_dirs: list[str | Path]) -> list[dict]:
             row["dir"] = str(directory)
             row["gap_ms"] = manifest.get("gap_ms", tasks.JOIN_GAP_MS)
             row["stand_in"] = manifest.get("settings", {}).get("stand_in", False)
+            row["part"] = manifest.get("settings", {}).get("part", "")
             rows.append(row)
     return rows
 
@@ -75,6 +82,28 @@ def _rate(flags: list[bool]) -> str:
 
 def _success(group: list[dict]) -> str:
     return _rate([r["outcome"] == "success" for r in group])
+
+
+def server_queue(groups: dict[tuple[str, str], list[dict]]) -> list[list[str]]:
+    """Per system: the server's queue over all calls, and p50 as measured beside p50 without it."""
+    rows = []
+    for (series, first), group in sorted(groups.items()):
+        queued = [ms for r in group for ms in r.get("queue_ms") or ()]
+        if first != "all" or not queued:
+            continue
+        timed = [r for r in group if r["outcome"] == "success" and r.get("latency_no_queue_ms") is not None]
+        rows.append(
+            [
+                series,
+                f"{len(queued)}/{sum(r.get('calls', 0) for r in group)}",
+                f"{np.median(queued):.0f}",
+                f"{max(queued):.0f}",
+                str(len(timed)),
+                _ms([r["latency_ms"] for r in timed], np.median),
+                _ms([r["latency_no_queue_ms"] for r in timed], np.median),
+            ]
+        )
+    return rows
 
 
 def segments(trace: list[dict]) -> dict[str, float] | None:
@@ -122,14 +151,17 @@ def report(rows: list[dict]) -> str:
     out = []
     if any(r.get("stand_in") for r in rows):
         out.append("**STAND-IN MODEL: a wiring check. No number here says anything about a system.**")
+
     # the second sentence-gap case is a different condition: its own section, never pooled
-    cases = sorted({(r["mode"] != "live", r.get("gap_ms", tasks.JOIN_GAP_MS)) for r in rows})
-    for replayed, gap_ms in cases:
+    def case(r: dict) -> tuple[bool, str, int]:
+        return r["mode"] != "live", r.get("part", ""), r.get("gap_ms", tasks.JOIN_GAP_MS)
+
+    for replayed, part, gap_ms in sorted({case(r) for r in rows}):
         mode = "replay" if replayed else "live"
-        of_mode = [r for r in rows if r["mode"] == mode and r.get("gap_ms", tasks.JOIN_GAP_MS) == gap_ms]
-        if not of_mode:
-            continue
+        of_mode = [r for r in rows if case(r) == (replayed, part, gap_ms)]
         label = "Live runs" if mode == "live" else "Replayed model timing"
+        if part:
+            label += f", part {part} ({', '.join(sorted({r['task'] for r in of_mode}))})"
         if gap_ms != tasks.JOIN_GAP_MS:
             label += f", {gap_ms} ms between sentences"
         groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
@@ -196,6 +228,23 @@ def report(rows: list[dict]) -> str:
             out.append(f"Discarded attempts (harness or rate limit, done again): {counts}")
         if excluded:
             out.append("Excluded runs: " + ", ".join(f"{n} {k}" for k, n in sorted(excluded.items())))
+
+        if queued := server_queue(groups):
+            header = [
+                "system",
+                "calls with a queue time",
+                "queue median ms",
+                "queue max ms",
+                "timed",
+                "p50 ms as measured",
+                "p50 ms, server queue subtracted",
+            ]
+            out.append(
+                "Time the model server held each call in its queue. The latency above and in the first p50 "
+                "column is as measured and is the result; the last column is for reading only. It takes "
+                "out the queueing that fell between the end of speech and the effect.\n\n"
+                + _table(header, queued)
+            )
 
         stages, calls = [], []
         for (series, first), group in sorted(groups.items()):

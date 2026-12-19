@@ -4,10 +4,15 @@
     python -m bench.matrix OUT --day 1 --live       real desktop, live model (run it under the desktop lock)
     python -m bench.matrix OUT --day 1 --rehearse   headless with a stand-in model: a wiring check only
     python -m bench.matrix OUT --day 1 --replay DIR headless, answers and model timing from recordings
+    python -m bench.matrix OUT --tonight --live     the two parts of pacing.md, A first, in OUT/part-a and -b
 
 Day 1 is the four single-action tasks, five takes each; day 2 the other tasks, three takes (pacing.md).
 The same command takes a matrix up where it stopped: at the call budget, at a lost window or listener, or
 on Escape pressed twice. Instructions are our recorded clips, unless `--scripted` is given.
+
+Before the start, and before every run, the power source, the CPU clock and the time to decode a fixed
+clip are noted. Live runs need mains power, and a matrix is not taken up on a machine that decodes more
+than 25 % faster or slower than at its first start.
 """
 
 import argparse
@@ -19,7 +24,7 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-from bench import baseline, headless, live_check, runner
+from bench import baseline, headless, live_check, power, runner
 from bench.execute import OURS, Run, agent_config
 from bench.oracle import Oracle
 from bench.replay import ReplayServer, build_delays, load_recordings
@@ -31,6 +36,9 @@ from deskpilot.infer.ledger import Ledger
 SYSTEMS = (OURS, "B0", "B1")
 SINGLE = tuple(name for name, task in tasks.TASKS.items() if task.kind == "single")
 DAYS = {1: (SINGLE, 5), 2: (tuple(t for t in tasks.TASKS if t not in SINGLE), 3)}
+# the one-evening plan of pacing.md, fixed before any live run: (part, tasks, systems, takes)
+TONIGHT = (("A", SINGLE, SYSTEMS, 3), ("B", ("moved", "covered", "cancelled"), (OURS, "B1"), 2))
+Parts = list[tuple[Path, runner.Matrix]]
 EXPECTED_CALLS = {True: 1.25, False: 2.0}  # by whether the task takes a single action
 CALLS_TO_START = {True: 2, False: 3}  # a run is not begun with fewer left in the budget
 FIRST_WAIT_S = 60.0  # whatever ran just before has had the per-minute limit to itself
@@ -40,9 +48,13 @@ def budget() -> Ledger:
     return Ledger(data_dir() / "api-ledger.jsonl")
 
 
-def remaining(matrix: runner.Matrix, out: Path) -> list[runner.RunSpec]:
-    finished = {r["run_id"] for r in runner.read_results(out) if r["status"] != "discarded"}
-    return [s for s in runner.plan(matrix) if s.run_id not in finished]
+def remaining(parts: Parts) -> list[runner.RunSpec]:
+    """The runs not yet finished, in the order they will be done."""
+    left = []
+    for out, matrix in parts:
+        finished = {r["run_id"] for r in runner.read_results(out) if r["status"] != "discarded"}
+        left += [s for s in runner.plan(matrix) if s.run_id not in finished]
+    return left
 
 
 def summary(left: list[runner.RunSpec], used: int, limit: int) -> str:
@@ -76,6 +88,26 @@ def commit(live: bool) -> str:
     return f"{head}+uncommitted"
 
 
+def check_resume(out: Path, state: power.State) -> None:
+    """Times from a machine that has become much faster or slower do not belong in the same table."""
+    path = out / "manifest.json"
+    first = json.loads(path.read_text()).get("machine") if path.exists() else None
+    if first and abs(state.decode_ms / first["decode_ms"] - 1) > power.MAX_DRIFT:
+        raise ValueError(
+            f"a decode takes {state.decode_ms} ms now and took {first['decode_ms']} ms at the first start of"
+            f" {out}: more than {power.MAX_DRIFT:.0%} apart. Then: {first}. Now: {state.fields()}"
+        )
+
+
+async def stamp() -> dict:
+    return (await asyncio.to_thread(power.measure)).fields()
+
+
+def require_mains() -> None:
+    if not power.on_mains():
+        raise runner.Unavailable(power.ON_BATTERY)
+
+
 def settings(args) -> dict:
     by_name = {s.name: asdict(s) for s in baseline.SYSTEMS}
     by_name[OURS] = asdict(agent_config(measuring=True))
@@ -85,14 +117,16 @@ def settings(args) -> dict:
         "stand_in": args.rehearse,
         "image_gap_s": live_check.IMAGE_GAP_S if args.live else 0,
     }
+    if args.part:
+        every["part"] = args.part
     return json.loads(json.dumps(every, default=str))
 
 
-async def run_live(out: Path, matrix: runner.Matrix, voice: bool) -> None:
-    record = data_dir() / "fixtures" / "bench" / out.name
+async def run_live(parts: Parts, name: str, voice: bool, machine: dict) -> None:
+    record = data_dir() / "fixtures" / "bench" / name
     await live_check.Capped([]).aclose()  # fails now, not later, if there is no API key
     ledger, task = budget(), asyncio.current_task()
-    left = remaining(matrix, out)
+    left = remaining(parts)
     if not left:
         return
     check_budget(left[0], ledger)  # before the user is asked for anything
@@ -111,6 +145,7 @@ async def run_live(out: Path, matrix: runner.Matrix, voice: bool) -> None:
             run = Run(stage, scenes, client=client, voice=ears)
 
             async def pace(spec: runner.RunSpec) -> None:
+                require_mains()
                 check_budget(spec, ledger)
                 wait = live_check.wait_before_next(
                     images, earlier[0], live_check.IMAGE_GAP_S, time.monotonic()
@@ -122,6 +157,8 @@ async def run_live(out: Path, matrix: runner.Matrix, voice: bool) -> None:
                     await live_check.require_front(stage)
                 except live_check.Abort as error:
                     raise runner.Unavailable(str(error)) from error
+                if not power.on_mains():
+                    raise runner.Disturbed("begun on battery")
                 earlier[0] = len(images)
                 print(f"{spec.run_id} {spec.system} {spec.task} take {spec.repeat}", flush=True)
                 began = time.monotonic_ns()
@@ -129,14 +166,17 @@ async def run_live(out: Path, matrix: runner.Matrix, voice: bool) -> None:
                 # the same rule for every system, whether or not it watches for the user itself
                 if (stage.screen.takeover.last_input_ns() or 0) > began:
                     raise runner.Disturbed("the mouse or keyboard was used during the run")
+                if not power.on_mains():
+                    raise runner.Disturbed("the charger was unplugged during the run")
                 return page
 
-            await runner.run_matrix(out, matrix, execute, pace=pace)
+            for out, matrix in parts:
+                await runner.run_matrix(out, matrix, execute, pace=pace, stamp=stamp, machine=machine)
     finally:
         scenes.stop()
 
 
-async def run_headless(out: Path, matrix: runner.Matrix, voice: bool, recordings: Path | None) -> None:
+async def run_headless(parts: Parts, voice: bool, recordings: Path | None, machine: dict | None) -> None:
     """With `recordings` they answer; without, a stand-in does and the runs only check the wiring."""
     scenes, oracle = SceneServer().start(), None
     if recordings:
@@ -156,7 +196,8 @@ async def run_headless(out: Path, matrix: runner.Matrix, voice: bool, recordings
                     return page
                 return runner.PageData(page.events, page.offset_start_ns, page.offset_end_ns)
 
-            await runner.run_matrix(out, matrix, execute)
+            for out, matrix in parts:
+                await runner.run_matrix(out, matrix, execute, stamp=stamp if voice else None, machine=machine)
     finally:
         replay.stop()
         scenes.stop()
@@ -170,19 +211,24 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
     how.add_argument("--live", action="store_true")
     how.add_argument("--rehearse", action="store_true")
     how.add_argument("--replay", type=Path, metavar="RECORDINGS")
-    parser.add_argument("--day", type=int, choices=DAYS, help="tasks and takes of pacing.md")
+    which = parser.add_mutually_exclusive_group()
+    which.add_argument("--day", type=int, choices=DAYS, help="tasks and takes of pacing.md")
+    which.add_argument("--tonight", action="store_true", help="parts A and B of pacing.md")
     parser.add_argument("--tasks", type=lambda s: tuple(s.split(",")))
     parser.add_argument("--systems", type=lambda s: tuple(s.split(",")), default=SYSTEMS)
     parser.add_argument("--repeats", type=int)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--scripted", action="store_true", help="no voice: wiring checks only")
     args = parser.parse_args(argv)
+    args.part = None
+    if args.tonight and (args.tasks or args.repeats or args.systems != SYSTEMS):
+        parser.error("--tonight is fixed: give no --tasks, --systems or --repeats")
     if args.day:
         named, repeats = DAYS[args.day]
         args.tasks, args.repeats = args.tasks or named, args.repeats or repeats
-    if not args.tasks or not args.repeats:
-        parser.error("give --day, or both --tasks and --repeats")
-    if unknown := set(args.tasks) - set(tasks.TASKS):
+    if not args.tonight and (not args.tasks or not args.repeats):
+        parser.error("give --day, --tonight, or both --tasks and --repeats")
+    if unknown := set(args.tasks or ()) - set(tasks.TASKS):
         parser.error(f"unknown tasks: {sorted(unknown)}")
     if unknown := set(args.systems) - {OURS} - {s.name for s in baseline.SYSTEMS}:
         parser.error(f"unknown systems: {sorted(unknown)}")
@@ -191,29 +237,45 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
     return args
 
 
-def main() -> None:
-    args = parse()
+def build(args) -> Parts:
+    """One matrix, or one for each part of tonight's plan, each with a directory and manifest of its own."""
     live = args.live or args.plan
     mode = "live" if live else "replay"
-    matrix = runner.Matrix(
-        mode,
-        args.systems,
-        args.tasks,
-        args.repeats,
-        args.seed,
-        commit(args.live),
-        settings(argparse.Namespace(**{**vars(args), "live": live})),
-    )
+    head = commit(args.live)
+    wanted = TONIGHT if args.tonight else ((None, args.tasks, args.systems, args.repeats),)
+    parts = []
+    for part, named, systems, repeats in wanted:
+        given = argparse.Namespace(**{**vars(args), "live": live, "part": part, "systems": systems})
+        matrix = runner.Matrix(mode, systems, named, repeats, args.seed, head, settings(given))
+        parts.append((args.out / f"part-{part.lower()}" if part else args.out, matrix))
+    return parts
+
+
+def main() -> None:
+    args = parse()
+    parts = build(args)
     ledger = budget()
-    if live:
-        print(summary(remaining(matrix, args.out), ledger.used_today(), ledger.max_calls_day))
+    if args.live or args.plan:
+        print(summary(remaining(parts), ledger.used_today(), ledger.max_calls_day))
     if args.plan:
         return
+    machine = None
+    if args.live and not power.on_mains():
+        sys.exit(f"Aborted: {power.ON_BATTERY}. A live benchmark is not run on battery")
+    if not args.scripted:  # with no voice there is no decoding to time
+        state = power.measure()
+        print(f"Machine: {state.describe()}", flush=True)
+        try:
+            for out, _ in parts:
+                check_resume(out, state)
+        except ValueError as error:
+            sys.exit(f"Aborted: {error}")
+        machine = state.fields()
     try:
         if args.live:
-            asyncio.run(run_live(args.out, matrix, not args.scripted))
+            asyncio.run(run_live(parts, args.out.name, not args.scripted, machine))
         else:
-            asyncio.run(run_headless(args.out, matrix, not args.scripted, args.replay))
+            asyncio.run(run_headless(parts, not args.scripted, args.replay, machine))
     except asyncio.CancelledError:
         print("Stopped by Escape twice.")
     except ValueError as error:
@@ -223,8 +285,8 @@ def main() -> None:
             print(f"Stopped: {live_check.first_error(error)}")
         else:
             sys.exit(live_check.report_crash(error, args.out))
-    done = len(runner.plan(matrix)) - len(remaining(matrix, args.out))
-    print(f"{done} of {len(runner.plan(matrix))} runs finished. Results in {args.out}")
+    total = sum(len(runner.plan(matrix)) for _, matrix in parts)
+    print(f"{total - len(remaining(parts))} of {total} runs finished. Results in {args.out}")
 
 
 if __name__ == "__main__":

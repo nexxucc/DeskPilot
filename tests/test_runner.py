@@ -146,3 +146,17 @@ async def test_a_rate_limited_run_is_discarded_and_done_again(tmp_path):
     first = [r for r in rows if r["run_id"] == calls[0]]
     assert [r["status"] for r in first] == ["discarded", "ok"]
     assert "latency_ms" not in first[0]
+
+
+def test_only_queueing_after_the_end_of_speech_is_taken_out_of_the_latency():
+    ms = 1_000_000
+    trace = [
+        {"ev": "call_start", "gen": 1, "t_ns": 0},  # made early: 300 of its 400 ms queued during speech
+        {"ev": "call_end", "gen": 1, "usage": {"queue_time": 0.4, "prompt_time": 0.1}},
+        {"ev": "call_start", "gen": 2, "t_ns": 600 * ms},
+        {"ev": "call_end", "gen": 2, "usage": {"queue_time": 0.05}},
+        {"ev": "call_start", "gen": 3, "t_ns": 700 * ms},  # cancelled: the server said nothing
+    ]
+    said = runner.server_times(trace, 300 * ms, 1000 * ms)
+    assert said == {"queue_ms": [400.0, 50.0], "prompt_ms": [100.0], "latency_no_queue_ms": 550.0}
+    assert runner.server_times(trace, 300 * ms, None)["latency_no_queue_ms"] is None

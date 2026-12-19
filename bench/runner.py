@@ -164,6 +164,28 @@ def extra_actions(trace: list[dict], met_ns: int | None, by_action: bool) -> int
     return sum(t > met_ns for t in times)
 
 
+def server_times(trace: list[dict], said_ns: int, effect_ns: int | None) -> dict:
+    """What the model server says it spent on each call, and the latency with its queue taken out.
+
+    Only queueing between the end of speech and the effect is taken out: a call made while the user was
+    still speaking may have queued at no cost. A call's queue is taken to begin when the call does.
+    Calls with no usage (cancelled ones) are left as they are.
+    """
+    usage = {e.get("gen"): e.get("usage") or {} for e in trace if e["ev"] == "call_end"}
+    queue_ms, prompt_ms, waited_ns = [], [], 0.0
+    for call in (e for e in trace if e["ev"] == "call_start"):
+        said = usage.get(call.get("gen"), {})
+        if "prompt_time" in said:
+            prompt_ms.append(round(said["prompt_time"] * 1000, 1))
+        if "queue_time" in said:
+            queue_ms.append(round(said["queue_time"] * 1000, 1))
+            if effect_ns is not None:
+                until = min(call["t_ns"] + said["queue_time"] * 1e9, effect_ns)
+                waited_ns += max(0.0, until - max(call["t_ns"], said_ns))
+    without = None if effect_ns is None else (effect_ns - said_ns - waited_ns) / 1e6
+    return {"queue_ms": queue_ms, "prompt_ms": prompt_ms, "latency_no_queue_ms": without}
+
+
 def evaluate(spec: RunSpec, page: PageData, trace_path: Path, tracer: Tracer) -> dict:
     """Add the page's events to the trace and judge the run."""
     if page.synthetic:
@@ -211,6 +233,7 @@ def evaluate(spec: RunSpec, page: PageData, trace_path: Path, tracer: Tracer) ->
         "calls": len(calls),
         "first_call_mode": calls[0].get("mode") if calls else None,
         "tokens": sum((e.get("usage") or {}).get("total_tokens", 0) for e in trace if e["ev"] == "call_end"),
+        **server_times(trace, truth[-1], correct_ns),
     }
 
 
@@ -245,11 +268,15 @@ async def run_matrix(
     execute: Execute,
     pace: Callable[[RunSpec], Awaitable[None]] | None = None,
     limit_wait_s: float = 60.0,
+    stamp: Callable[[], Awaitable[dict]] | None = None,
+    machine: dict | None = None,
 ) -> list[dict]:
     """Do every run not yet finished. `pace` is awaited before each one (rate limits).
 
     A run that met a rate limit is discarded and done again after `limit_wait_s`, `LIMIT_TRIES` times
     at most; if it is still refused, starting the matrix again takes it up once more.
+    `stamp` is awaited just before each attempt and its fields go into that attempt's row. `machine`, the
+    state at the first start, is kept in the manifest and is not part of what has to match later.
     """
     if matrix.mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
@@ -263,10 +290,13 @@ async def run_matrix(
     manifest = json.loads(json.dumps(asdict(matrix)))
     manifest_path = out / "manifest.json"
     if manifest_path.exists():
-        if json.loads(manifest_path.read_text()) != manifest:
+        kept = json.loads(manifest_path.read_text())
+        kept.pop("machine", None)
+        if kept != manifest:
             raise ValueError(f"{out} holds runs made with different settings or code")
     else:
-        manifest_path.write_text(json.dumps(manifest, indent=1))
+        first = {"machine": machine} if machine else {}
+        manifest_path.write_text(json.dumps(manifest | first, indent=1))
 
     # Discarded runs are done again; everything else, failures included, stands.
     finished = {r["run_id"] for r in read_results(out) if r["status"] != "discarded"}
@@ -278,10 +308,11 @@ async def run_matrix(
             await asyncio.sleep(wait_s)
             if pace:
                 await pace(spec)
+            state = await stamp() if stamp else {}
             result = await _one(out, spec, execute)
             limited = result.get("reason") == LIMIT_REASON
             again, wait_s = result.pop("again", limited), limit_wait_s if limited else 0.0
-            row = {**asdict(spec), "mode": matrix.mode, **result}
+            row = {**asdict(spec), "mode": matrix.mode, **state, **result}
             with (out / "results.jsonl").open("a+") as f:
                 f.seek(0, 2)
                 if f.tell():

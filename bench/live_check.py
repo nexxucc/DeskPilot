@@ -20,7 +20,7 @@ import time
 import traceback
 from pathlib import Path
 
-from bench import headless, runner
+from bench import headless, power, runner
 from bench import voice as spoken
 from bench.execute import OURS, Run
 from bench.oracle import Oracle
@@ -356,6 +356,11 @@ def main() -> None:
         sys.exit(0 if asyncio.run(kill_test()) else 1)
     prefix = "rehearsal-" if args.rehearse else ""
     out = data_dir() / "tmp" / "live-check" / f"{prefix}{int(time.time())}"
+    if args.voice:  # only a smoke test, so it goes on whatever the machine is like
+        state = power.measure()
+        print(f"Machine: {state.describe()}")
+        if not state.mains:
+            print(f"WARNING: {power.ON_BATTERY}. Times with the recogniser in them will be too long.")
     try:
         if args.rehearse:
             _, made = asyncio.run(rehearse(out, args.voice))

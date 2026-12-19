@@ -14,7 +14,21 @@ Measured only for our agent, on the desktop: one call for a single-action task, 
 twice. Not measured for B0 and B1 on the live model. The plan assumes 1.25 calls for a single-action run and
 about 2 for the other tasks.
 
-## Plan
+## Plan for one evening (2026-12-19, fixed before any live run)
+
+`python -m bench.matrix OUT --tonight --live` does part A and then part B, with the systems interleaved, and stops
+cleanly when the 90 calls are used up or the charger is out. The same command takes it up again, on the same commit.
+
+| Part | Runs | Gives |
+|---|---|---|
+| A | the 4 single-action tasks x 3 recorded takes x ours, B0, B1 = 36 | the headline: n = 12 per system |
+| B | moved, covered, cancelled x 2 takes x ours, B1 = 12 | success, wrong and extra actions as counts |
+
+About 55 calls for the 48 runs. The parts are reported apart and never pooled. All other tasks and systems, and
+early start on against off, run on recorded answers and timings and are labelled as replayed. With n = 12 the
+intervals are wide: success rates are about +-25 points, and there is no p95 claim.
+
+## Plan over several days (replaced by the above)
 
 | Day | Runs | Calls (expected) | Gives |
 |---|---|---|---|
@@ -36,7 +50,7 @@ Every live answer is recorded, so the replayed ablations cost no calls.
   result beside it, labelled as replayed. The limit is not spread inside a run: that would slow B0 on purpose.
 - **Discards** fall more on systems that make more calls, so the report must list them per system.
 
-## What to cut, in this order
+## What would have been cut, in this order
 
 1. The third take of the other tasks (then 48 runs, about 90 calls, one day).
 2. B0 on the tasks of several steps, live.

@@ -68,24 +68,28 @@ class Ledger:
         f.flush()
 
     @staticmethod
-    def _calls(f, now: float) -> list[tuple[float, int]]:
-        """(start time, tokens) of each call in the last 24 h, oldest first."""
+    def _calls(f, now: float) -> list[tuple[float, int, int]]:
+        """(start time, tokens used, tokens charged) of each call in the last 24 h, oldest first.
+
+        The per-minute limiter charges more than the usage it reports, so the estimate made before
+        the call stands as the charge unless the usage turns out higher.
+        """
         calls: dict[str, list] = {}
         for line in f:
             r = json.loads(line)
             if r["event"] == "start":
-                calls[r["id"]] = [r["t"], r["est_tokens"]]
+                calls[r["id"]] = [r["t"], r["est_tokens"], r["est_tokens"]]
             elif r["id"] in calls and r.get("total_tokens") is not None:
-                calls[r["id"]][1] = r["total_tokens"]
-        return sorted((t, n) for t, n in calls.values() if now - t < DAY_S)
+                call = calls[r["id"]]
+                call[1], call[2] = r["total_tokens"], max(call[2], r["total_tokens"])
+        return sorted((t, used, charge) for t, used, charge in calls.values() if now - t < DAY_S)
 
-    def _check(self, day: list[tuple[float, int]], now: float, est: int) -> None:
+    def _check(self, day: list[tuple[float, int, int]], now: float, est: int) -> None:
         minute = [c for c in day if now - c[0] < MINUTE_S]
         limits = (
             ("calls per 24 h", day, DAY_S, self.max_calls_day, lambda c: 1, 1),
             ("tokens per 24 h", day, DAY_S, self.max_tokens_day, lambda c: c[1], est),
             ("calls per minute", minute, MINUTE_S, self.max_calls_minute, lambda c: 1, 1),
-            ("tokens per minute", minute, MINUTE_S, self.max_tokens_minute, lambda c: c[1], est),
         )
         for name, calls, window, limit, weight, new in limits:
             total = sum(weight(c) for c in calls) + new
@@ -98,3 +102,18 @@ class Ledger:
                     wait = c[0] + window - now
                     break
             raise BudgetExceeded(f"over {limit} {name}", max(wait, 0.0) + 0.1)
+        self._check_minute_tokens(day, now, est)
+
+    def _check_minute_tokens(self, day: list[tuple[float, int, int]], now: float, est: int) -> None:
+        """A bucket that refills continuously, as the server's does: not a sum over the last minute."""
+        limit = self.max_tokens_minute
+        rate = limit / MINUTE_S
+        level, last = float(limit), None
+        for t, _, charge in day:
+            if last is not None:
+                level = min(limit, level + (t - last) * rate)
+            level, last = level - charge, t
+        if last is not None:
+            level = min(limit, level + (now - last) * rate)
+        if est > level:
+            raise BudgetExceeded(f"over {limit} tokens per minute", (est - level) / rate + 0.1)

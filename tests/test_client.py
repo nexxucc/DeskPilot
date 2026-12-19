@@ -125,3 +125,16 @@ async def test_only_a_finished_answer_gets_its_last_newline(tmp_path, reason, la
     body = "".join(f"data: {json.dumps(e)}\n\n" for e in events) + "data: [DONE]\n\n"
     client = make_client(tmp_path, lambda r: httpx.Response(200, text=body))
     assert [t async for t in client.stream(REQ)] == ["click e1", *last]
+
+
+def test_the_minute_limit_counts_what_the_server_charges_and_refills(tmp_path):
+    now = [1000.0]
+    ledger = Ledger(tmp_path / "l.jsonl", clock=lambda: now[0])
+    for _ in range(3):  # three pictures five seconds apart pass, as they do at the server
+        call = ledger.reserve("t", 2_760)
+        ledger.finish(call, total_tokens=1_420)
+        now[0] += 5
+    with pytest.raises(BudgetExceeded, match="tokens per minute") as err:
+        Ledger(ledger.path, clock=lambda: now[0]).reserve("t", 2_760)  # shared through the file
+    now[0] += err.value.retry_after_s
+    ledger.reserve("t", 2_760)

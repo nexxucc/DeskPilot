@@ -14,7 +14,7 @@ CONTROL = frozenset({"wait", "none", "done"})
 DIRECTIONS = ("up", "down", "left", "right")
 DEFAULT_NOTCHES = 3
 
-_ELEMENT = r"e\d+"
+_ELEMENT = r"(?:e\d+|<e\d+>)"  # the model may keep one pair of angle brackets
 _QUOTED = r'"((?:[^"\\]|\\["\\])*)"'
 _PATTERNS = {
     "click": re.compile(rf"(?P<target>{_ELEMENT})"),
@@ -53,6 +53,9 @@ def parse_line(line: str) -> Parsed | Unparsed:
     if not match:
         return Unparsed(line)
     target = match.groupdict().get("target")
+    if target and target.startswith("<"):
+        line = line.replace(target, target[1:-1], 1)
+        target = target[1:-1]
     args: tuple = ()
     if verb == "type":
         args = (_unescape(match[2]),)

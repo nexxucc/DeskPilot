@@ -23,7 +23,10 @@ from deskpilot.state import Request, normalise, now_ns
 GROQ_URL = "https://api.groq.com/openai/v1"
 MODEL = "qwen/qwen3.8-27b"
 ROOT = Path(__file__).resolve().parents[3]
-IMAGE_TOKENS = 1_100  # budget estimate for one 1280x720 frame, replaced by the reported usage
+# What the per-minute limiter takes, which is more than the reported usage (measured 2026-12-18).
+IMAGE_CHARGE = 2_760  # a call with one 1280x720 frame
+TEXT_CHARGE = 650
+IMAGE_TOKENS = 2_048  # the limiter's flat count for the frame itself
 _LATE = "@@LATE_INSTRUCTION@@"
 
 
@@ -146,7 +149,8 @@ class ModelClient:
         call_id = None
         if self.ledger:
             chars = len(req.system) + len(req.context) + len(req.instruction)
-            estimate = chars // 3 + (IMAGE_TOKENS if req.image else 0) + min(max_tokens, 60)
+            text = chars // 3 + max_tokens
+            estimate = max(IMAGE_CHARGE, text + IMAGE_TOKENS) if req.image else max(TEXT_CHARGE, text)
             call_id = self.ledger.reserve(req.purpose, estimate)
         stats = CallStats(req.purpose, t_start_ns=now_ns())
         chunks: list[tuple[int, str]] = []

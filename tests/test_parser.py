@@ -58,3 +58,22 @@ def test_cut_off_last_line_is_not_a_command():
     parser = LineParser()
     assert [p.line for p in parser.feed("click e1\nclick e1")] == ["click e1"]
     assert parser.partial == "click e1"
+
+
+@pytest.mark.parametrize(
+    ("line", "target", "args"),
+    [
+        ("click <e6>", "e6", ()),
+        ('type <e4> "a<b>"', "e4", ("a<b>",)),
+        ("scroll down <e3> 2", "e3", ("down", 2)),
+    ],
+)
+def test_one_pair_of_angle_brackets_around_an_id_is_accepted(line, target, args):
+    got = parse_line(line)
+    assert (got.target, got.args) == (target, args)
+    assert got.line == line.replace(f"<{target}>", target)
+
+
+@pytest.mark.parametrize("line", ["click <e6", "click e6>", "click <<e6>>", "click < e6 >", "click [e6]"])
+def test_nothing_looser_than_that(line):
+    assert isinstance(parse_line(line), Unparsed)

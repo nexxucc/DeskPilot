@@ -5,7 +5,7 @@ import pytest
 
 from deskpilot.infer.client import ModelError
 from deskpilot.infer.ledger import BudgetExceeded
-from deskpilot.infer.prompt import NotSendable, build_request
+from deskpilot.infer.prompt import SYSTEM, NotSendable, build_request
 from deskpilot.infer.scheduler import MS, Config, Scheduler
 from deskpilot.state import Element, FrameRef, Intent, Receipt, Rect, Slot, Snapshot
 
@@ -389,6 +389,7 @@ async def test_warm_up_is_off_by_default(rig):
     assert rig.model.warmed == 0
 
 
+@pytest.mark.parametrize("rig", [{"text_when_limited": False}], indirect=True)
 async def test_failed_call_is_retried_once_after_retry_after(rig):
     rig.say()
     await rig.advance(0)
@@ -415,8 +416,9 @@ async def test_network_failure_is_retried(rig):
 
 @pytest.mark.parametrize(
     "error",
-    [BudgetExceeded("day limit", 60), ModelError(429, "slow down", 30), ModelError(401, "bad key")],
+    [BudgetExceeded("day limit", 3600), ModelError(429, "slow down", 30), ModelError(401, "bad key")],
 )
+@pytest.mark.parametrize("rig", [{"text_when_limited": False}], indirect=True)
 async def test_failure_not_worth_retrying_ends_the_goal(rig, error):
     rig.say()
     await rig.advance(0)
@@ -557,3 +559,82 @@ async def test_private_snapshot_is_not_encoded_ahead(rig):
     rig.say("click", state="SPEAKING")
     await rig.advance(1000)
     assert not encodes.done
+
+
+def test_the_model_is_told_to_follow_a_speakers_last_correction():
+    assert "corrects or cancels themselves within the instruction, follow only the last thing" in SYSTEM
+    assert "If that last thing is to cancel, answer none." in SYSTEM
+
+
+@pytest.mark.parametrize("error", [BudgetExceeded("tokens per minute", 20), ModelError(429, "slow", 20)])
+async def test_a_picture_over_the_limit_is_left_out_and_the_call_sent_at_once(rig, error):
+    rig.say()
+    await rig.advance(0)
+    await rig.fail(error)
+    await rig.advance(0)
+    assert [r.image for r in rig.model.requests] == [b"jpeg", None]
+    starts = [extra for ev, extra in rig.events if ev == "call_start"]
+    assert [(e["mode"], e["fallback"]) for e in starts] == [("image", None), ("text", "rate_limit")]
+    await rig.answer("click e1\ndone\n")
+    assert len(rig.executor.commands) == 1 and rig.failures() == []
+
+
+@pytest.mark.parametrize("rig", [{"text_when_limited": False}], indirect=True)
+async def test_with_the_fallback_off_the_limit_is_waited_out_and_shown(rig):
+    rig.say()
+    await rig.advance(0)
+    await rig.fail(BudgetExceeded("tokens per minute", 20))
+    await rig.advance(19_000)
+    assert rig.calls == 1
+    assert [e["wait_s"] for ev, e in rig.events if e.get("outcome") == "waiting"] == [20]
+    await rig.advance(1_100)
+    assert [r.image for r in rig.model.requests] == [b"jpeg", b"jpeg"] and rig.failures() == []
+
+
+async def test_a_follow_up_that_only_repeats_the_scroll_is_not_run(rig):
+    rig.say("Scroll down.")
+    await rig.advance(0)
+    await rig.answer("scroll down\n")
+    await rig.advance(400)
+    await rig.answer("scroll down\ndone\n")
+    await rig.advance(5_000)
+    assert [c.verb for c in rig.executor.commands] == ["scroll"] and rig.calls == 2
+    assert rig.failures() == []
+    assert [e["reason"] for ev, e in rig.events if ev == "guard"] == ["repeated_scroll"]
+
+
+@pytest.mark.parametrize(
+    ("said", "second"),
+    [
+        ("Scroll down to the reviews.", "scroll down"),
+        ("Scroll down twice.", "scroll down"),
+        ("Scroll down.", "scroll up"),
+    ],
+)
+async def test_other_follow_up_scrolls_still_run(rig, said, second):
+    rig.say(said)
+    await rig.advance(0)
+    await rig.answer("scroll down\n")
+    await rig.advance(400)
+    await rig.answer(second + "\ndone\n")
+    assert len(rig.executor.commands) == 2
+
+
+async def test_two_scrolls_in_one_answer_both_run(rig):
+    rig.say("Scroll down.")
+    await rig.advance(0)
+    await rig.answer("scroll down\nscroll down\ndone\n")
+    assert len(rig.executor.commands) == 2
+
+
+async def test_a_point_from_a_call_without_its_picture_is_not_clicked(rig):
+    rig.say()
+    await rig.advance(0)
+    await rig.fail(BudgetExceeded("tokens per minute", 20))
+    await rig.advance(0)
+    await rig.answer("click_xy 10 10\ndone\n")
+    assert rig.executor.commands == []
+
+
+def test_the_prompt_has_examples_and_no_placeholders():
+    assert "click e12" in SYSTEM and "exactly as listed" in SYSTEM and "<" not in SYSTEM

@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import re
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
@@ -26,8 +27,13 @@ from deskpilot.state import Command, Executor, Intent, ModelClient, Slot, Snapsh
 
 MS = 1_000_000
 RECALL_REASONS = frozenset({"gone", "covered", "disabled", "patch_mismatch"})
-YES = frozenset({"yes", "yeah", "yep", "yes please", "confirm", "go ahead", "do it", "send it"})
+YES = frozenset({"yes", "yep", "yes please", "confirm", "go ahead", "do it", "send it"})
 NO = frozenset({"no", "dont", "no dont"})
+# A scroll that is the whole instruction, or the whole of a correction at its end.
+ONE_SCROLL = re.compile(
+    r"(?:(?:.* )?(?:no|actually|i mean) |(?:please |can you |could you )?)"
+    r"(?:scroll|page) (?:up|down|left|right)(?: a (?:bit|little))?(?: please)?"
+)
 
 
 @dataclass(frozen=True)
@@ -35,6 +41,8 @@ class Config:
     silence_ms: int = 150  # a partial is enough after this much silence
     max_calls_before_final: int = 2
     max_retry_after_ms: int = 3_000  # a longer wait is not worth retrying
+    max_limit_wait_ms: int = 25_000  # for the per-minute limit, which is worth waiting out
+    text_when_limited: bool = True  # send elements only when a picture does not fit; off when measuring
     min_call_gap_ms: int = 250
     settle_timeout_ms: int = 400
     wait_timeout_ms: int = 2_000
@@ -67,6 +75,8 @@ class _Goal:
     final: bool = False  # the utterance is complete
     retried: bool = False  # one retry, until a command runs again
     retry_at_ns: int = 0
+    text_only: bool = False  # the next call goes without its picture: it did not fit the limit
+    scrolled: tuple | None = None  # (gen, direction, element) if the last thing done was a scroll
     instruction: str | None = None  # kept when the goal goes on after a spoken "yes"
 
 
@@ -92,6 +102,7 @@ class _Turn:
     t_start_ns: int
     with_image: bool
     text: str  # the instruction the model was given
+    fallback: str | None = None  # why this call is not the one that was meant
     queue: deque = field(default_factory=deque)
     streaming: bool = True
     closed: bool = False  # nothing more from this call may run
@@ -321,10 +332,13 @@ class Scheduler:
             self.goal.t_first_call_ns = now
         self._last_call_ns = now
         with_image = wants_image(call_index=index, elements=snapshot.elements, force=self.goal.force_image)
-        self.goal.force_image = False
+        fallback = "rate_limit" if self.goal.text_only else None
+        if fallback:
+            with_image = False
+        self.goal.force_image = self.goal.text_only = False
         self.gen += 1
         text = self.goal.instruction or intent.text
-        turn = _Turn(self.gen, snapshot, intent.rev, intent.goal, now, with_image, text)
+        turn = _Turn(self.gen, snapshot, intent.rev, intent.goal, now, with_image, text, fallback=fallback)
         self.on_call(snapshot)
         self._turn = turn
         history = list(self.goal.history)
@@ -399,6 +413,7 @@ class Scheduler:
                 image_bytes=len(image or b""),
                 mode="image" if image else "text",
                 encode_wait_ms=waited_ms,
+                fallback=turn.fallback,
             )
             started = True
             async with contextlib.aclosing(self.model.stream(request)) as stream:
@@ -431,6 +446,10 @@ class Scheduler:
         if isinstance(item, Unparsed):
             turn.unparsed = True
             self.emit("guard", **ids, outcome="dropped", reason="unparseable", line=item.line[:100])
+            return
+        if item.verb == "click_xy" and turn.fallback:  # a point on a picture the model never saw
+            turn.unparsed = True
+            self.emit("guard", **ids, outcome="dropped", reason="no_picture", line=item.line[:100])
             return
         args = item.args
         if item.verb == "click_xy":  # screenshot pixels to physical pixels
@@ -487,6 +506,10 @@ class Scheduler:
         self._sync_intent()  # a new rev must cancel before anything is sent
         if turn.closed:
             return
+        if self._repeats_scroll(turn, command):
+            self.emit("guard", cmd=command.id, gen=turn.gen, outcome="dropped", reason="repeated_scroll")
+            self._control(turn, "done")
+            return
         receipt = await self.executor.submit(command)
         reason, _, typed = receipt.reason.partition(" typed=")
         if typed and turn.goal == self.goal.number:  # stopped part way: the model has to know
@@ -499,6 +522,9 @@ class Scheduler:
             # recorded even if the intent changed meanwhile: it did happen
             if turn.goal == self.goal.number:
                 self.goal.history.append(description)
+            if turn.goal == self.goal.number:
+                scroll = command.verb == "scroll"
+                self.goal.scrolled = (turn.gen, command.args[0], command.target) if scroll else None
             turn.executed += 1
             turn.t_executed_ns = receipt.t_ns
             if turn.goal == self.goal.number:
@@ -529,6 +555,17 @@ class Scheduler:
         else:
             self._fail(reason)
         self._wake.set()
+
+    def _repeats_scroll(self, turn: _Turn, command: Command) -> bool:
+        """A later call asking again for the scroll that already was the whole instruction."""
+        done = self.goal.scrolled
+        return (
+            done is not None
+            and command.verb == "scroll"
+            and done[0] != turn.gen
+            and done[1:] == (command.args[0], command.target)
+            and ONE_SCROLL.fullmatch(normalise(turn.text)) is not None
+        )
 
     def _control(self, turn: _Turn, verb: str) -> None:
         if verb == "wait":
@@ -564,10 +601,39 @@ class Scheduler:
             isinstance(error, ModelError) and (error.status in (200, 429) or error.status >= 500)
         )  # 200: an error sent inside the stream
         wait_s = getattr(error, "retry_after_s", None) or 0
+        limited = isinstance(error, BudgetExceeded) or (isinstance(error, ModelError) and error.status == 429)
+        if limited and self._past_limit(turn, wait_s):
+            return
         if transient and wait_s * 1000 <= self.config.max_retry_after_ms:
             self._retry(turn, reason, wait_s)
         else:
             self._fail(reason)
+
+    def _past_limit(self, turn: _Turn, wait_s: float) -> bool:
+        """Go on despite the rate limit: without the picture now, or else after a wait."""
+        cfg = self.config
+        snapshot = self.snapshots.get()
+        if turn.with_image and cfg.text_when_limited and snapshot and snapshot.elements:
+            self.goal.text_only = True
+            self.goal.retry_at_ns = self.clock.now_ns()
+            self._last_call_ns = None  # nothing to space out: the refused call produced nothing
+        elif not self.goal.retried and wait_s * 1000 <= cfg.max_limit_wait_ms:
+            self.goal.retried = True
+            self.goal.force_image = turn.with_image
+            self.goal.retry_at_ns = self.clock.now_ns() + round(wait_s * 1e9)
+            self.emit(
+                "guard",
+                goal=turn.goal,
+                gen=turn.gen,
+                outcome="waiting",
+                reason="rate_limit",
+                wait_s=round(wait_s, 1),
+            )
+        else:
+            return False
+        self.goal.calls -= 1  # a refused call is not one of the goal's
+        self._trigger = "e"
+        return True
 
     def _retry(self, turn: _Turn, reason: str, wait_s: float = 0) -> None:
         if self.goal.retried:

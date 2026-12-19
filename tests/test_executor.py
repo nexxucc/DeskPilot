@@ -434,7 +434,7 @@ async def with_scheduler(*answers):
     [
         ("yes", True),
         ("Go ahead.", True),
-        ("Yeah.", True),
+        ("Yeah.", False),  # a backchannel: the listener never publishes it
         ("yep", True),
         ("yes please", True),
         ("yes but not now", False),

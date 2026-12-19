@@ -1,0 +1,876 @@
+{"id": "20261102T204147Z_j864qx", "text": "Open Chrome.", "kind": "launch_app", "start_s": 0.14, "end_s": 1.93, "duration_s": 2.66}
+{"id": "20261102T204151Z_115oyu", "text": "Open Konsole.", "kind": "launch_app", "start_s": 0.3, "end_s": 1.86, "duration_s": 2.59}
+{"id": "20261102T204154Z_4k7q6h", "text": "Open the terminal.", "kind": "launch_app", "start_s": 1.16, "end_s": 1.94, "duration_s": 2.72}
+{"id": "20261102T205826Z_eowg3w", "text": "New tab.", "kind": "browser", "start_s": 1.13, "end_s": 1.9, "duration_s": 2.52}
+{"id": "20261102T205835Z_zefqbz", "text": "Open Chrome and go to BBC News.", "kind": "open_url", "start_s": 0.88, "end_s": 2.84, "duration_s": 3.5}
+{"id": "20261102T205838Z_nrml0v", "text": "Close tab.", "kind": "browser", "start_s": 0.81, "end_s": 1.61, "duration_s": 2.34}
+{"id": "20261102T205841Z_sc87qq", "text": "Go back.", "kind": "browser", "start_s": 0.72, "end_s": 1.17, "duration_s": 2.08}
+{"id": "20261102T205844Z_ky26ff", "text": "Reload the page.", "kind": "browser", "start_s": 0.76, "end_s": 1.56, "duration_s": 2.29}
+{"id": "20261102T205847Z_2r4bi2", "text": "Maximize this window.", "kind": "window", "start_s": 0.76, "end_s": 1.85, "duration_s": 2.62}
+{"id": "20261102T205851Z_yzo73a", "text": "Snap this to the left.", "kind": "window", "start_s": 0.74, "end_s": 1.8, "duration_s": 2.71}
+{"id": "20261102T205854Z_6v9s37", "text": "Switch to desktop 2.", "kind": "window", "start_s": 0.71, "end_s": 1.81, "duration_s": 2.47}
+{"id": "20261102T205858Z_cbwoch", "text": "Show me all my windows.", "kind": "window", "start_s": 0.68, "end_s": 1.73, "duration_s": 2.39}
+{"id": "20261102T205900Z_oagbay", "text": "Open Dolphin.", "kind": "launch_app", "start_s": 0.76, "end_s": 1.46, "duration_s": 1.92}
+{"id": "20261102T205904Z_pzn3gp", "text": "Open the file manager.", "kind": "launch_app", "start_s": 0.89, "end_s": 1.87, "duration_s": 2.33}
+{"id": "20261102T205907Z_onww6h", "text": "Open Kate.", "kind": "launch_app", "start_s": 0.93, "end_s": 1.53, "duration_s": 2.27}
+{"id": "20261102T205910Z_ahjzxk", "text": "Open Audacity.", "kind": "launch_app", "start_s": 0.9, "end_s": 1.69, "duration_s": 2.22}
+{"id": "20261102T205913Z_t3f2f4", "text": "Open Zoiper.", "kind": "launch_app", "start_s": 1.03, "end_s": 1.77, "duration_s": 2.38}
+{"id": "20261102T205917Z_1rrla9", "text": "Open System Settings.", "kind": "launch_app", "start_s": 0.91, "end_s": 2.04, "duration_s": 2.54}
+{"id": "20261102T205920Z_ahzpdt", "text": "Search for the weather in Jerusalem.", "kind": "web_search", "start_s": 0.88, "end_s": 2.19, "duration_s": 2.71}
+{"id": "20261102T205923Z_uwmjci", "text": "Save.", "kind": "press_keys", "start_s": 0.81, "end_s": 1.24, "duration_s": 1.95}
+{"id": "20261102T205927Z_srl13e", "text": "Open an incognito window.", "kind": "browser", "start_s": 0.82, "end_s": 2.12, "duration_s": 2.83}
+{"id": "20261102T205934Z_lwcig7", "text": "Close Audacity.", "kind": "close_app", "start_s": 0.79, "end_s": 1.53, "duration_s": 2.22}
+{"id": "20261102T210224Z_u0rabi", "text": "Open Linphone.", "kind": "launch_app", "start_s": 0.86, "end_s": 1.7, "duration_s": 2.54}
+{"id": "20261102T210227Z_oxuazu", "text": "Start Linphone.", "kind": "launch_app", "start_s": 0.77, "end_s": 1.56, "duration_s": 2.33}
+{"id": "20261102T210230Z_7cjyaw", "text": "Open Linphone, please.", "kind": "launch_app", "start_s": 0.9, "end_s": 2.12, "duration_s": 2.91}
+{"id": "20261102T210234Z_0r9dio", "text": "Go to Linphone.", "kind": "focus_app", "start_s": 0.8, "end_s": 1.72, "duration_s": 2.5}
+{"id": "20261102T210237Z_mvhaa9", "text": "Show me Linphone.", "kind": "focus_app", "start_s": 0.82, "end_s": 1.75, "duration_s": 2.47}
+{"id": "20261102T210240Z_4bpbf9", "text": "Quit Linphone.", "kind": "close_app", "start_s": 0.86, "end_s": 1.54, "duration_s": 1.9}
+{"id": "20261102T210243Z_k32dgl", "text": "Launch Windscribe.", "kind": "launch_app", "start_s": 0.78, "end_s": 1.61, "duration_s": 2.14}
+{"id": "20261102T210247Z_jtsgld", "text": "Can you open Windscribe?", "kind": "launch_app", "start_s": 0.9, "end_s": 1.89, "duration_s": 2.71}
+{"id": "20261102T210250Z_d76cub", "text": "Fire up Windscribe.", "kind": "launch_app", "start_s": 0.98, "end_s": 1.88, "duration_s": 2.5}
+{"id": "20261102T210254Z_vu5seg", "text": "Switch to Windscribe.", "kind": "focus_app", "start_s": 0.87, "end_s": 1.8, "duration_s": 2.42}
+{"id": "20261102T210328Z_mb5xrk", "text": "Open Bluejay.", "kind": "launch_app", "start_s": 0.96, "end_s": 1.74, "duration_s": 2.55}
+{"id": "20261102T210332Z_1k7hze", "text": "Start Bluejay.", "kind": "launch_app", "start_s": 0.71, "end_s": 1.52, "duration_s": 2.34}
+{"id": "20261102T210335Z_kgdrzm", "text": "Open Bluejay, please.", "kind": "launch_app", "start_s": 0.76, "end_s": 1.77, "duration_s": 2.39}
+{"id": "20261102T210338Z_1xx59c", "text": "Go to Bluejay.", "kind": "focus_app", "start_s": 0.7, "end_s": 1.47, "duration_s": 2.46}
+{"id": "20261102T210341Z_cg7r49", "text": "Show me Bluejay.", "kind": "focus_app", "start_s": 0.57, "end_s": 1.41, "duration_s": 2.16}
+{"id": "20261102T210344Z_nvn9dx", "text": "Shut Bluejay.", "kind": "close_app", "start_s": 0.66, "end_s": 1.43, "duration_s": 2.1}
+{"id": "20261102T210347Z_ypox4u", "text": "Launch KRDC.", "kind": "launch_app", "start_s": 0.7, "end_s": 1.77, "duration_s": 2.54}
+{"id": "20261102T210351Z_14kk69", "text": "Can you open KRDC?", "kind": "launch_app", "start_s": 0.75, "end_s": 1.95, "duration_s": 2.85}
+{"id": "20261102T210355Z_4agrt2", "text": "Fire up KRDC.", "kind": "launch_app", "start_s": 0.73, "end_s": 1.78, "duration_s": 2.61}
+{"id": "20261102T210358Z_27hxmf", "text": "Switch to KRDC.", "kind": "focus_app", "start_s": 0.76, "end_s": 1.77, "duration_s": 2.47}
+{"id": "20261102T210401Z_3r0grg", "text": "Bring up KRDC.", "kind": "focus_app", "start_s": 0.92, "end_s": 1.92, "duration_s": 2.55}
+{"id": "20261102T210405Z_ctd3ax", "text": "Quit KRDC.", "kind": "close_app", "start_s": 0.87, "end_s": 1.72, "duration_s": 2.34}
+{"id": "20261102T210408Z_kaurq1", "text": "Open Maltego.", "kind": "launch_app", "start_s": 0.91, "end_s": 1.72, "duration_s": 2.43}
+{"id": "20261102T210411Z_d5clgj", "text": "Start Maltego.", "kind": "launch_app", "start_s": 0.76, "end_s": 1.7, "duration_s": 2.23}
+{"id": "20261102T210415Z_ywhha4", "text": "Open Maltego, please.", "kind": "launch_app", "start_s": 1.02, "end_s": 2.13, "duration_s": 2.76}
+{"id": "20261102T210418Z_vbpxqf", "text": "Go to Maltego.", "kind": "focus_app", "start_s": 0.86, "end_s": 1.72, "duration_s": 2.37}
+{"id": "20261102T210421Z_ioiori", "text": "Show me Maltego.", "kind": "focus_app", "start_s": 0.78, "end_s": 1.65, "duration_s": 2.24}
+{"id": "20261102T210424Z_x9kgqj", "text": "Close Maltego.", "kind": "close_app", "start_s": 0.73, "end_s": 1.56, "duration_s": 2.13}
+{"id": "20261102T210427Z_lfxxf6", "text": "Launch Chrome.", "kind": "launch_app", "start_s": 0.81, "end_s": 1.54, "duration_s": 2.1}
+{"id": "20261102T210430Z_praego", "text": "Start Chrome.", "kind": "launch_app", "start_s": 0.73, "end_s": 1.53, "duration_s": 2.07}
+{"id": "20261102T210433Z_ako4r8", "text": "Can you open Chrome?", "kind": "launch_app", "start_s": 0.7, "end_s": 1.47, "duration_s": 2.2}
+{"id": "20261102T210436Z_9d1ni1", "text": "Open Chrome, please.", "kind": "launch_app", "start_s": 0.69, "end_s": 1.69, "duration_s": 2.2}
+{"id": "20261102T210440Z_o5gknu", "text": "Fire up Chrome.", "kind": "launch_app", "start_s": 0.71, "end_s": 1.5, "duration_s": 2.2}
+{"id": "20261102T210443Z_t304nt", "text": "Open up Chrome.", "kind": "launch_app", "start_s": 0.74, "end_s": 1.48, "duration_s": 2.04}
+{"id": "20261102T210445Z_lctqiu", "text": "Run Chrome.", "kind": "launch_app", "start_s": 0.7, "end_s": 1.42, "duration_s": 2.05}
+{"id": "20261102T210449Z_tnjy1c", "text": "Could you start Chrome?", "kind": "launch_app", "start_s": 0.78, "end_s": 1.66, "duration_s": 2.33}
+{"id": "20261102T210454Z_rj37bn", "text": "I need Chrome.", "kind": "launch_app", "start_s": 0.0, "end_s": 2.71, "duration_s": 3.27}
+{"id": "20261102T210458Z_sk19rr", "text": "Open Chrome for me.", "kind": "launch_app", "start_s": 0.78, "end_s": 1.66, "duration_s": 2.26}
+{"id": "20261102T210501Z_ndgop3", "text": "Launch Konsole.", "kind": "launch_app", "start_s": 0.81, "end_s": 1.56, "duration_s": 2.2}
+{"id": "20261102T210504Z_yn0em2", "text": "Start Konsole.", "kind": "launch_app", "start_s": 0.79, "end_s": 1.56, "duration_s": 2.22}
+{"id": "20261102T210507Z_1eh75j", "text": "Can you open Konsole?", "kind": "launch_app", "start_s": 0.77, "end_s": 1.72, "duration_s": 2.44}
+{"id": "20261102T210511Z_5qxmea", "text": "Open Konsole, please.", "kind": "launch_app", "start_s": 0.81, "end_s": 1.86, "duration_s": 2.46}
+{"id": "20261102T210514Z_ipb2h1", "text": "Fire up Konsole.", "kind": "launch_app", "start_s": 0.79, "end_s": 1.41, "duration_s": 2.15}
+{"id": "20261102T210517Z_t9xmvw", "text": "Open up Konsole.", "kind": "launch_app", "start_s": 0.76, "end_s": 1.58, "duration_s": 2.28}
+{"id": "20261102T210520Z_eu3k64", "text": "Run Konsole.", "kind": "launch_app", "start_s": 0.48, "end_s": 1.52, "duration_s": 2.09}
+{"id": "20261102T210523Z_vjp68d", "text": "Launch Dolphin.", "kind": "launch_app", "start_s": 0.97, "end_s": 1.64, "duration_s": 2.17}
+{"id": "20261102T210526Z_l9dthv", "text": "Start Dolphin.", "kind": "launch_app", "start_s": 0.87, "end_s": 1.67, "duration_s": 2.29}
+{"id": "20261102T210530Z_1yu1k0", "text": "Can you open Dolphin?", "kind": "launch_app", "start_s": 0.11, "end_s": 1.84, "duration_s": 2.43}
+{"id": "20261102T210533Z_jrm0tq", "text": "Open Dolphin, please.", "kind": "launch_app", "start_s": 0.94, "end_s": 1.81, "duration_s": 2.82}
+{"id": "20261102T210537Z_clek5c", "text": "Fire up Dolphin.", "kind": "launch_app", "start_s": 0.58, "end_s": 1.61, "duration_s": 2.32}
+{"id": "20261102T210540Z_w7mvv3", "text": "Open up Dolphin.", "kind": "launch_app", "start_s": 0.89, "end_s": 1.82, "duration_s": 2.37}
+{"id": "20261102T210543Z_gr0emq", "text": "Run Dolphin.", "kind": "launch_app", "start_s": 0.83, "end_s": 1.59, "duration_s": 2.62}
+{"id": "20261102T210547Z_4hywmf", "text": "Could you start Dolphin?", "kind": "launch_app", "start_s": 0.83, "end_s": 1.84, "duration_s": 2.55}
+{"id": "20261102T210550Z_c2t2pe", "text": "I need Dolphin.", "kind": "launch_app", "start_s": 0.83, "end_s": 1.66, "duration_s": 2.2}
+{"id": "20261102T210553Z_2hi77d", "text": "Open Dolphin for me.", "kind": "launch_app", "start_s": 0.77, "end_s": 1.71, "duration_s": 2.37}
+{"id": "20261102T210556Z_r1s0ak", "text": "Please open Dolphin.", "kind": "launch_app", "start_s": 0.8, "end_s": 1.67, "duration_s": 2.32}
+{"id": "20261102T210600Z_s4lluj", "text": "Get Dolphin up.", "kind": "launch_app", "start_s": 0.88, "end_s": 1.48, "duration_s": 2.22}
+{"id": "20261102T210603Z_hsg22m", "text": "Load Dolphin.", "kind": "launch_app", "start_s": 0.72, "end_s": 1.59, "duration_s": 2.03}
+{"id": "20261102T210606Z_aifzkj", "text": "Switch to Dolphin.", "kind": "focus_app", "start_s": 0.88, "end_s": 1.67, "duration_s": 2.34}
+{"id": "20261102T210609Z_wsh33o", "text": "Go to Dolphin.", "kind": "focus_app", "start_s": 0.82, "end_s": 1.54, "duration_s": 2.08}
+{"id": "20261102T210612Z_jhuutn", "text": "Bring up Dolphin.", "kind": "focus_app", "start_s": 0.87, "end_s": 1.6, "duration_s": 2.19}
+{"id": "20261102T210615Z_onuk7n", "text": "Show me Dolphin.", "kind": "focus_app", "start_s": 0.75, "end_s": 1.37, "duration_s": 1.93}
+{"id": "20261102T210658Z_wj62un", "text": "Switch over to Dolphin.", "kind": "focus_app", "start_s": 0.75, "end_s": 1.89, "duration_s": 2.56}
+{"id": "20261102T210710Z_rp2cn2", "text": "Take me to Dolphin.", "kind": "focus_app", "start_s": 1.04, "end_s": 1.93, "duration_s": 2.47}
+{"id": "20261102T210713Z_xlvscw", "text": "Focus Dolphin.", "kind": "focus_app", "start_s": 0.74, "end_s": 1.45, "duration_s": 2.14}
+{"id": "20261102T210716Z_kmmglh", "text": "Open Hebrish.", "kind": "launch_app", "start_s": 0.69, "end_s": 1.45, "duration_s": 2.26}
+{"id": "20261102T210719Z_2ux31u", "text": "Launch Hebrish.", "kind": "launch_app", "start_s": 0.65, "end_s": 1.48, "duration_s": 2.11}
+{"id": "20261102T210722Z_pzdl5b", "text": "Start Hebrish.", "kind": "launch_app", "start_s": 0.7, "end_s": 1.5, "duration_s": 2.25}
+{"id": "20261102T210725Z_c0bnbz", "text": "Can you open Hebrish?", "kind": "launch_app", "start_s": 0.72, "end_s": 1.59, "duration_s": 2.19}
+{"id": "20261102T210728Z_6muooh", "text": "Open Hebrish, please.", "kind": "launch_app", "start_s": 0.72, "end_s": 1.74, "duration_s": 2.2}
+{"id": "20261102T210731Z_ccprbi", "text": "Fire up Hebrish.", "kind": "launch_app", "start_s": 0.87, "end_s": 1.7, "duration_s": 2.13}
+{"id": "20261102T210734Z_b1hixe", "text": "Open up Hebrish.", "kind": "launch_app", "start_s": 0.8, "end_s": 1.79, "duration_s": 2.51}
+{"id": "20261102T210737Z_64q6ds", "text": "Run Hebrish.", "kind": "launch_app", "start_s": 0.77, "end_s": 1.59, "duration_s": 2.22}
+{"id": "20261102T210741Z_kxzmn5", "text": "Could you start Hebrish?", "kind": "launch_app", "start_s": 0.88, "end_s": 1.86, "duration_s": 2.36}
+{"id": "20261102T210744Z_p8ifqa", "text": "Open Hebrish Training.", "kind": "launch_app", "start_s": 0.7, "end_s": 1.83, "duration_s": 2.37}
+{"id": "20261102T210747Z_ccp1tb", "text": "Launch Hebrish Training.", "kind": "launch_app", "start_s": 0.75, "end_s": 1.8, "duration_s": 2.34}
+{"id": "20261102T210751Z_9knigr", "text": "Start Hebrish Training.", "kind": "launch_app", "start_s": 0.74, "end_s": 1.96, "duration_s": 2.39}
+{"id": "20261102T210754Z_ch1rli", "text": "Can you open Hebrish Training?", "kind": "launch_app", "start_s": 0.75, "end_s": 2.02, "duration_s": 2.57}
+{"id": "20261102T210758Z_mh3d23", "text": "Open Hebrish Training, please.", "kind": "launch_app", "start_s": 0.9, "end_s": 2.31, "duration_s": 2.66}
+{"id": "20261102T210801Z_bnvl22", "text": "Fire up Hebrish Training.", "kind": "launch_app", "start_s": 0.76, "end_s": 1.98, "duration_s": 2.52}
+{"id": "20261102T210804Z_45kozl", "text": "Open up Hebrish Training.", "kind": "launch_app", "start_s": 0.67, "end_s": 1.8, "duration_s": 2.31}
+{"id": "20261102T210807Z_v0iotq", "text": "Run Hebrish Training.", "kind": "launch_app", "start_s": 0.74, "end_s": 1.72, "duration_s": 2.27}
+{"id": "20261102T210811Z_d8jspg", "text": "Could you start Hebrish Training?", "kind": "launch_app", "start_s": 0.77, "end_s": 1.93, "duration_s": 2.45}
+{"id": "20261102T210814Z_lvhf6v", "text": "I need Hebrish Training.", "kind": "launch_app", "start_s": 0.92, "end_s": 1.98, "duration_s": 2.44}
+{"id": "20261102T210818Z_4fv8iy", "text": "Open AI Commander.", "kind": "launch_app", "start_s": 0.83, "end_s": 2.02, "duration_s": 2.61}
+{"id": "20261102T210821Z_40n6x6", "text": "Launch AI Commander.", "kind": "launch_app", "start_s": 0.74, "end_s": 1.94, "duration_s": 2.54}
+{"id": "20261102T210824Z_8hzkgq", "text": "Start AI Commander.", "kind": "launch_app", "start_s": 0.67, "end_s": 1.73, "duration_s": 2.34}
+{"id": "20261102T210828Z_20tv7a", "text": "Can you open AI Commander?", "kind": "launch_app", "start_s": 0.84, "end_s": 2.11, "duration_s": 2.86}
+{"id": "20261102T210831Z_vld1ot", "text": "Open AI Commander, please.", "kind": "launch_app", "start_s": 0.7, "end_s": 1.89, "duration_s": 2.42}
+{"id": "20261102T210835Z_x82wiv", "text": "Fire up AI Commander.", "kind": "launch_app", "start_s": 0.62, "end_s": 1.7, "duration_s": 2.32}
+{"id": "20261102T210838Z_367r2v", "text": "Open up AI Commander.", "kind": "launch_app", "start_s": 0.76, "end_s": 2.06, "duration_s": 2.7}
+{"id": "20261102T210842Z_d2bxiz", "text": "Run AI Commander.", "kind": "launch_app", "start_s": 0.78, "end_s": 1.65, "duration_s": 2.39}
+{"id": "20261102T210846Z_0ms1bx", "text": "Could you start AI Commander?", "kind": "launch_app", "start_s": 1.27, "end_s": 2.57, "duration_s": 3.31}
+{"id": "20261102T210849Z_jyh6fk", "text": "I need AI Commander.", "kind": "launch_app", "start_s": 1.04, "end_s": 2.02, "duration_s": 2.66}
+{"id": "20261102T210852Z_v2dq95", "text": "Launch Kate.", "kind": "launch_app", "start_s": 0.73, "end_s": 1.48, "duration_s": 2.06}
+{"id": "20261102T210856Z_ww23qx", "text": "Start Kate.", "kind": "launch_app", "start_s": 0.73, "end_s": 1.57, "duration_s": 2.13}
+{"id": "20261102T210859Z_9ty059", "text": "Can you open Kate?", "kind": "launch_app", "start_s": 0.73, "end_s": 1.52, "duration_s": 2.19}
+{"id": "20261102T210902Z_rcj2x0", "text": "Open Kate, please.", "kind": "launch_app", "start_s": 0.76, "end_s": 1.7, "duration_s": 2.43}
+{"id": "20261102T210905Z_m1xlgz", "text": "Fire up Kate.", "kind": "launch_app", "start_s": 0.74, "end_s": 1.46, "duration_s": 2.11}
+{"id": "20261102T210909Z_74gdzf", "text": "Open Hey Yossi Recorder.", "kind": "launch_app", "start_s": 1.14, "end_s": 2.52, "duration_s": 3.02}
+{"id": "20261102T210913Z_tygwif", "text": "Launch Hey Yossi Recorder.", "kind": "launch_app", "start_s": 0.66, "end_s": 2.15, "duration_s": 2.74}
+{"id": "20261102T210916Z_1j9ikf", "text": "Start Hey Yossi Recorder.", "kind": "launch_app", "start_s": 0.65, "end_s": 2.15, "duration_s": 2.58}
+{"id": "20261102T210920Z_7lqtym", "text": "Can you open Hey Yossi Recorder?", "kind": "launch_app", "start_s": 0.77, "end_s": 2.18, "duration_s": 2.63}
+{"id": "20261102T210923Z_7t4aip", "text": "Open Hey Yossi Recorder, please.", "kind": "launch_app", "start_s": 0.7, "end_s": 2.25, "duration_s": 2.74}
+{"id": "20261102T210927Z_6yguhf", "text": "Fire up Hey Yossi Recorder.", "kind": "launch_app", "start_s": 0.78, "end_s": 1.98, "duration_s": 2.85}
+{"id": "20261102T210931Z_zqz8vp", "text": "Open up Hey Yossi Recorder.", "kind": "launch_app", "start_s": 0.69, "end_s": 2.19, "duration_s": 2.82}
+{"id": "20261102T210935Z_k8ozms", "text": "Run Hey Yossi Recorder.", "kind": "launch_app", "start_s": 0.93, "end_s": 2.16, "duration_s": 2.76}
+{"id": "20261102T211131Z_mnmqn4", "text": "Could you start Hey Yossi Recorder?", "kind": "launch_app", "start_s": 0.71, "end_s": 2.26, "duration_s": 2.82}
+{"id": "20261102T211135Z_xhghem", "text": "I need Hey Yossi Recorder.", "kind": "launch_app", "start_s": 0.35, "end_s": 2.27, "duration_s": 2.62}
+{"id": "20261102T211138Z_p66vc4", "text": "Open Input Remapper.", "kind": "launch_app", "start_s": 0.71, "end_s": 1.85, "duration_s": 2.53}
+{"id": "20261102T211142Z_0q5gle", "text": "Launch Input Remapper.", "kind": "launch_app", "start_s": 0.28, "end_s": 1.84, "duration_s": 2.94}
+{"id": "20261102T211145Z_5nrtwa", "text": "Start Input Remapper.", "kind": "launch_app", "start_s": 0.65, "end_s": 1.81, "duration_s": 2.6}
+{"id": "20261102T211149Z_42osrk", "text": "Can you open Input Remapper?", "kind": "launch_app", "start_s": 0.71, "end_s": 1.91, "duration_s": 2.6}
+{"id": "20261102T211152Z_mxnyhf", "text": "Open Input Remapper, please.", "kind": "launch_app", "start_s": 0.66, "end_s": 2.05, "duration_s": 2.67}
+{"id": "20261102T211231Z_epks7y", "text": "Open up Input Remapper.", "kind": "launch_app", "start_s": 1.1, "end_s": 2.33, "duration_s": 2.84}
+{"id": "20261102T211234Z_yb6nur", "text": "Run Input Remapper.", "kind": "launch_app", "start_s": 0.72, "end_s": 1.86, "duration_s": 2.27}
+{"id": "20261102T211238Z_7p7a0q", "text": "Could you start Input Remapper?", "kind": "launch_app", "start_s": 0.78, "end_s": 2.05, "duration_s": 2.85}
+{"id": "20261102T211241Z_0bknu9", "text": "I need Input Remapper.", "kind": "launch_app", "start_s": 0.82, "end_s": 1.98, "duration_s": 2.64}
+{"id": "20261102T211245Z_n3s0lo", "text": "Open Input Remapper for me.", "kind": "launch_app", "start_s": 0.8, "end_s": 2.29, "duration_s": 2.84}
+{"id": "20261102T211248Z_j27lxp", "text": "Launch Audacity.", "kind": "launch_app", "start_s": 0.8, "end_s": 1.66, "duration_s": 2.11}
+{"id": "20261102T211251Z_9se0a9", "text": "Start Audacity.", "kind": "launch_app", "start_s": 0.83, "end_s": 1.62, "duration_s": 2.16}
+{"id": "20261102T211254Z_zacghv", "text": "Can you open Audacity?", "kind": "launch_app", "start_s": 0.93, "end_s": 1.86, "duration_s": 2.23}
+{"id": "20261102T211319Z_7wudeb", "text": "Open Audacity, please.", "kind": "launch_app", "start_s": 1.08, "end_s": 2.24, "duration_s": 2.78}
+{"id": "20261102T211322Z_k4jfgx", "text": "Fire up Audacity.", "kind": "launch_app", "start_s": 0.81, "end_s": 1.64, "duration_s": 1.98}
+{"id": "20261102T211351Z_ybdw2r", "text": "Open up Audacity.", "kind": "launch_app", "start_s": 0.73, "end_s": 1.75, "duration_s": 2.44}
+{"id": "20261102T211354Z_ydv0h7", "text": "Run Audacity.", "kind": "launch_app", "start_s": 0.55, "end_s": 1.35, "duration_s": 1.97}
+{"id": "20261102T211357Z_cphvs8", "text": "Could you start Audacity?", "kind": "launch_app", "start_s": 0.32, "end_s": 1.66, "duration_s": 2.3}
+{"id": "20261102T211401Z_cck04m", "text": "I need Audacity.", "kind": "launch_app", "start_s": 0.76, "end_s": 1.67, "duration_s": 2.47}
+{"id": "20261102T211405Z_soc6qk", "text": "Open Audacity for me.", "kind": "launch_app", "start_s": 0.81, "end_s": 1.96, "duration_s": 2.99}
+{"id": "20261102T211408Z_4bouxd", "text": "Please open Audacity.", "kind": "launch_app", "start_s": 0.8, "end_s": 1.89, "duration_s": 2.61}
+{"id": "20261102T211411Z_yoz9sz", "text": "Get Audacity up.", "kind": "launch_app", "start_s": 0.66, "end_s": 1.53, "duration_s": 2.34}
+{"id": "20261102T211415Z_hgyiii", "text": "Open Voice Notepad.", "kind": "launch_app", "start_s": 0.86, "end_s": 1.97, "duration_s": 2.87}
+{"id": "20261102T211418Z_0t5c12", "text": "Launch Voice Notepad.", "kind": "launch_app", "start_s": 0.62, "end_s": 1.83, "duration_s": 2.51}
+{"id": "20261102T211421Z_vls75e", "text": "Start Voice Notepad.", "kind": "launch_app", "start_s": 0.65, "end_s": 1.67, "duration_s": 2.28}
+{"id": "20261102T211519Z_fbyqip", "text": "Can you open Voice Notepad?", "kind": "launch_app", "start_s": 0.84, "end_s": 1.96, "duration_s": 2.61}
+{"id": "20261102T211523Z_disfsb", "text": "Open Voice Notepad, please.", "kind": "launch_app", "start_s": 0.64, "end_s": 1.91, "duration_s": 2.6}
+{"id": "20261102T211526Z_r8ce8j", "text": "Fire up Voice Notepad.", "kind": "launch_app", "start_s": 0.73, "end_s": 1.82, "duration_s": 2.58}
+{"id": "20261102T211600Z_vo5ij3", "text": "Open up Voice Notepad.", "kind": "launch_app", "start_s": 1.29, "end_s": 2.57, "duration_s": 3.1}
+{"id": "20261102T211605Z_cf73fk", "text": "Run Voice Notepad.", "kind": "launch_app", "start_s": 1.43, "end_s": 2.5, "duration_s": 3.23}
+{"id": "20261102T211609Z_617rfx", "text": "Could you start Voice Notepad?", "kind": "launch_app", "start_s": 1.32, "end_s": 2.59, "duration_s": 3.4}
+{"id": "20261102T211613Z_7n4oo0", "text": "I need Voice Notepad.", "kind": "launch_app", "start_s": 0.91, "end_s": 1.87, "duration_s": 3.16}
+{"id": "20261102T211616Z_bojsvm", "text": "Open Responsively.", "kind": "launch_app", "start_s": 0.91, "end_s": 1.86, "duration_s": 2.52}
+{"id": "20261102T211620Z_ifu6gl", "text": "Launch Responsively.", "kind": "launch_app", "start_s": 0.69, "end_s": 1.78, "duration_s": 2.36}
+{"id": "20261102T211623Z_uc0tm9", "text": "Start Responsively.", "kind": "launch_app", "start_s": 0.78, "end_s": 1.68, "duration_s": 2.3}
+{"id": "20261102T211626Z_9wbp0j", "text": "Can you open Responsively?", "kind": "launch_app", "start_s": 0.69, "end_s": 1.64, "duration_s": 2.09}
+{"id": "20261102T211653Z_i1yik5", "text": "Open Responsively, please.", "kind": "launch_app", "start_s": 1.19, "end_s": 2.46, "duration_s": 2.75}
+{"id": "20261102T211656Z_wm71fk", "text": "Fire up Responsively.", "kind": "launch_app", "start_s": 0.8, "end_s": 1.77, "duration_s": 2.21}
+{"id": "20261102T211659Z_alvsc2", "text": "Open up Responsively.", "kind": "launch_app", "start_s": 0.94, "end_s": 1.91, "duration_s": 2.51}
+{"id": "20261102T211702Z_vsl03v", "text": "Run Responsively.", "kind": "launch_app", "start_s": 0.98, "end_s": 1.71, "duration_s": 2.21}
+{"id": "20261102T211734Z_bdny5s", "text": "Could you start Responsively?", "kind": "launch_app", "start_s": 1.19, "end_s": 2.23, "duration_s": 2.73}
+{"id": "20261102T211737Z_ldtzpj", "text": "I need Responsively.", "kind": "launch_app", "start_s": 0.86, "end_s": 1.83, "duration_s": 2.39}
+{"id": "20261102T211740Z_j56xc7", "text": "Open Kimi Code.", "kind": "launch_app", "start_s": 0.97, "end_s": 1.72, "duration_s": 2.37}
+{"id": "20261102T211746Z_lip8i5", "text": "Launch Kimi Code.", "kind": "launch_app", "start_s": 0.84, "end_s": 1.83, "duration_s": 4.29}
+{"id": "20261102T211749Z_ba02rv", "text": "Start Kimi Code.", "kind": "launch_app", "start_s": 0.64, "end_s": 1.62, "duration_s": 2.27}
+{"id": "20261102T211752Z_oq63il", "text": "Can you open Kimi Code?", "kind": "launch_app", "start_s": 0.65, "end_s": 1.91, "duration_s": 2.18}
+{"id": "20261102T211755Z_9ovtnd", "text": "Open Kimi Code, please.", "kind": "launch_app", "start_s": 0.97, "end_s": 2.14, "duration_s": 2.52}
+{"id": "20261102T211759Z_5fqmd9", "text": "Fire up Kimi Code.", "kind": "launch_app", "start_s": 0.83, "end_s": 1.84, "duration_s": 2.47}
+{"id": "20261102T211802Z_68y8n7", "text": "Open up Kimi Code.", "kind": "launch_app", "start_s": 0.32, "end_s": 1.79, "duration_s": 2.32}
+{"id": "20261102T211805Z_beipdz", "text": "Run Kimi Code.", "kind": "launch_app", "start_s": 0.86, "end_s": 1.79, "duration_s": 2.39}
+{"id": "20261102T211809Z_9n8bvg", "text": "Could you start Kimi Code?", "kind": "launch_app", "start_s": 0.05, "end_s": 2.05, "duration_s": 2.66}
+{"id": "20261102T211812Z_9rwovs", "text": "I need Kimi Code.", "kind": "launch_app", "start_s": 0.57, "end_s": 1.71, "duration_s": 2.34}
+{"id": "20261102T211815Z_hyfqhl", "text": "Open Image Sanitiser.", "kind": "launch_app", "start_s": 0.98, "end_s": 2.22, "duration_s": 2.72}
+{"id": "20261102T211819Z_696drn", "text": "Launch Image Sanitiser.", "kind": "launch_app", "start_s": 0.78, "end_s": 2.06, "duration_s": 2.57}
+{"id": "20261102T211822Z_rim476", "text": "Start Image Sanitiser.", "kind": "launch_app", "start_s": 0.75, "end_s": 2.02, "duration_s": 2.44}
+{"id": "20261102T211826Z_84j8i4", "text": "Can you open Image Sanitiser?", "kind": "launch_app", "start_s": 1.06, "end_s": 2.43, "duration_s": 2.94}
+{"id": "20261102T211830Z_udpju8", "text": "Open Image Sanitiser, please.", "kind": "launch_app", "start_s": 0.78, "end_s": 2.34, "duration_s": 2.79}
+{"id": "20261102T211833Z_rt3qoy", "text": "Fire up Image Sanitiser.", "kind": "launch_app", "start_s": 0.7, "end_s": 1.94, "duration_s": 2.47}
+{"id": "20261102T211837Z_odtqbc", "text": "Open up Image Sanitiser.", "kind": "launch_app", "start_s": 0.75, "end_s": 2.31, "duration_s": 2.75}
+{"id": "20261102T211840Z_qmtjwc", "text": "Run Image Sanitiser.", "kind": "launch_app", "start_s": 0.19, "end_s": 1.92, "duration_s": 2.42}
+{"id": "20261102T211844Z_zfbpmd", "text": "Could you start Image Sanitiser?", "kind": "launch_app", "start_s": 0.89, "end_s": 2.31, "duration_s": 2.75}
+{"id": "20261102T211848Z_u17w30", "text": "I need Image Sanitiser.", "kind": "launch_app", "start_s": 1.21, "end_s": 2.35, "duration_s": 2.86}
+{"id": "20261102T211851Z_zitts6", "text": "Open Kdenlive.", "kind": "launch_app", "start_s": 0.95, "end_s": 1.94, "duration_s": 2.3}
+{"id": "20261102T211855Z_p1vtbk", "text": "Launch System Settings.", "kind": "launch_app", "start_s": 0.92, "end_s": 2.15, "duration_s": 2.67}
+{"id": "20261102T211858Z_xhf4a9", "text": "Start System Settings.", "kind": "launch_app", "start_s": 0.84, "end_s": 2.0, "duration_s": 2.48}
+{"id": "20261102T211902Z_ji3x0c", "text": "Can you open System Settings?", "kind": "launch_app", "start_s": 0.87, "end_s": 2.22, "duration_s": 2.7}
+{"id": "20261102T211905Z_k2dqg3", "text": "Open System Settings, please.", "kind": "launch_app", "start_s": 0.97, "end_s": 2.31, "duration_s": 2.68}
+{"id": "20261102T211909Z_kh2zzc", "text": "Fire up System Settings.", "kind": "launch_app", "start_s": 1.02, "end_s": 2.28, "duration_s": 3.24}
+{"id": "20261102T211913Z_63c66p", "text": "Open up System Settings.", "kind": "launch_app", "start_s": 0.8, "end_s": 2.13, "duration_s": 2.7}
+{"id": "20261102T211916Z_7kt37l", "text": "Run System Settings.", "kind": "launch_app", "start_s": 0.72, "end_s": 1.78, "duration_s": 2.01}
+{"id": "20261102T212049Z_pdd9b4", "text": "Can you close System Settings?", "kind": "close_app", "start_s": 0.96, "end_s": 2.65, "duration_s": 3.18}
+{"id": "20261102T212052Z_cbzhl0", "text": "Get Spectacle up.", "kind": "launch_app", "start_s": 0.72, "end_s": 1.71, "duration_s": 2.41}
+{"id": "20261102T212056Z_ww2md2", "text": "Shut Okular.", "kind": "close_app", "start_s": 0.64, "end_s": 1.46, "duration_s": 2.31}
+{"id": "20261102T212059Z_wfumrw", "text": "Could you start Cheese?", "kind": "launch_app", "start_s": 0.88, "end_s": 1.73, "duration_s": 2.35}
+{"id": "20261102T212102Z_ux42uf", "text": "Jump to Zoom.", "kind": "focus_app", "start_s": 0.72, "end_s": 1.45, "duration_s": 2.09}
+{"id": "20261102T212158Z_urmivn", "text": "Can you open GIMP?", "kind": "launch_app", "start_s": 0.98, "end_s": 1.87, "duration_s": 2.31}
+{"id": "20261102T212202Z_k68g7m", "text": "Show me Firefox.", "kind": "focus_app", "start_s": 0.7, "end_s": 1.59, "duration_s": 2.57}
+{"id": "20261102T212205Z_3ucbue", "text": "I'm done with Vivaldi, close it.", "kind": "close_app", "start_s": 0.77, "end_s": 2.15, "duration_s": 2.65}
+{"id": "20261102T212208Z_da0b9a", "text": "Load VLC.", "kind": "launch_app", "start_s": 0.75, "end_s": 1.56, "duration_s": 2.0}
+{"id": "20261102T212211Z_2rfqq0", "text": "Close Signal, please.", "kind": "close_app", "start_s": 0.73, "end_s": 1.62, "duration_s": 2.1}
+{"id": "20261102T212236Z_6g6ib9", "text": "I need Telegram.", "kind": "launch_app", "start_s": 0.71, "end_s": 2.05, "duration_s": 2.6}
+{"id": "20261102T212239Z_h9129a", "text": "Go back to Discord.", "kind": "focus_app", "start_s": 0.91, "end_s": 1.85, "duration_s": 2.34}
+{"id": "20261102T212242Z_ym9dg3", "text": "Open Obsidian, please.", "kind": "launch_app", "start_s": 0.74, "end_s": 1.76, "duration_s": 2.16}
+{"id": "20261102T212245Z_9j067s", "text": "Open Krita.", "kind": "launch_app", "start_s": 0.85, "end_s": 1.53, "duration_s": 2.06}
+{"id": "20261102T212251Z_odytvo", "text": "Switch to Inkscape.", "kind": "focus_app", "start_s": 0.07, "end_s": 2.25, "duration_s": 2.86}
+{"id": "20261102T212254Z_bzkb0t", "text": "Kill OBS.", "kind": "close_app", "start_s": 0.74, "end_s": 1.42, "duration_s": 1.99}
+{"id": "20261102T212257Z_j1iacq", "text": "Open Blender for me.", "kind": "launch_app", "start_s": 0.87, "end_s": 1.7, "duration_s": 2.24}
+{"id": "20261102T212329Z_5pt6iw", "text": "Close darktable.", "kind": "close_app", "start_s": 1.19, "end_s": 1.99, "duration_s": 2.61}
+{"id": "20261102T212333Z_jviclg", "text": "Open up LibreOffice Calc.", "kind": "launch_app", "start_s": 0.88, "end_s": 2.13, "duration_s": 2.64}
+{"id": "20261102T212336Z_kv8v67", "text": "Take me to LibreOffice.", "kind": "focus_app", "start_s": 0.84, "end_s": 1.94, "duration_s": 2.36}
+{"id": "20261102T212339Z_i23yua", "text": "Launch Gwenview.", "kind": "launch_app", "start_s": 0.74, "end_s": 1.55, "duration_s": 2.17}
+{"id": "20261102T212342Z_ym8ds7", "text": "Go to Elisa.", "kind": "focus_app", "start_s": 0.71, "end_s": 1.45, "duration_s": 2.01}
+{"id": "20261102T212345Z_uc88pk", "text": "Exit Ark.", "kind": "close_app", "start_s": 0.69, "end_s": 1.32, "duration_s": 1.85}
+{"id": "20261102T212348Z_n5lkmg", "text": "Please open Filelight.", "kind": "launch_app", "start_s": 0.91, "end_s": 2.01, "duration_s": 2.47}
+{"id": "20261102T212351Z_pyz8g4", "text": "Quit KCalc.", "kind": "close_app", "start_s": 0.9, "end_s": 1.51, "duration_s": 2.09}
+{"id": "20261102T212354Z_h4s419", "text": "Run the calculator.", "kind": "launch_app", "start_s": 0.79, "end_s": 1.64, "duration_s": 2.14}
+{"id": "20261102T212358Z_pa52en", "text": "Focus Partition Manager.", "kind": "focus_app", "start_s": 0.84, "end_s": 1.98, "duration_s": 2.33}
+{"id": "20261102T212401Z_ab63xl", "text": "Start System Monitor.", "kind": "launch_app", "start_s": 0.66, "end_s": 1.54, "duration_s": 2.06}
+{"id": "20261102T212404Z_kexbht", "text": "Bring up Espanso.", "kind": "focus_app", "start_s": 0.82, "end_s": 1.64, "duration_s": 2.26}
+{"id": "20261102T212407Z_wobwjp", "text": "Can you close 1Password?", "kind": "close_app", "start_s": 0.92, "end_s": 1.98, "duration_s": 2.38}
+{"id": "20261102T212411Z_crxkdo", "text": "Get Btrfs Assistant up.", "kind": "launch_app", "start_s": 0.92, "end_s": 2.38, "duration_s": 3.07}
+{"id": "20261102T212414Z_zfos8n", "text": "Shut Docker Desktop.", "kind": "close_app", "start_s": 0.79, "end_s": 1.77, "duration_s": 2.51}
+{"id": "20261102T212418Z_24tla9", "text": "Could you start FileZilla?", "kind": "launch_app", "start_s": 0.79, "end_s": 1.77, "duration_s": 2.53}
+{"id": "20261102T212458Z_lg4gpa", "text": "Jump to GParted.", "kind": "focus_app", "start_s": 0.6, "end_s": 2.27, "duration_s": 2.6}
+{"id": "20261102T212501Z_mal8wo", "text": "Can you open GitKraken?", "kind": "launch_app", "start_s": 0.66, "end_s": 1.68, "duration_s": 2.31}
+{"id": "20261102T212504Z_oz8g65", "text": "Show me Home Assistant.", "kind": "focus_app", "start_s": 0.6, "end_s": 1.47, "duration_s": 2.11}
+{"id": "20261102T212508Z_f4yi3p", "text": "I'm done with KDE Connect, close it.", "kind": "close_app", "start_s": 0.01, "end_s": 2.42, "duration_s": 3.15}
+{"id": "20261102T212511Z_jz4fwn", "text": "Load LM Studio.", "kind": "launch_app", "start_s": 0.54, "end_s": 1.59, "duration_s": 2.23}
+{"id": "20261102T212514Z_q0lv04", "text": "Close LocalSend, please.", "kind": "close_app", "start_s": 0.65, "end_s": 1.81, "duration_s": 2.56}
+{"id": "20261102T212517Z_c76i1h", "text": "I need Meld.", "kind": "launch_app", "start_s": 0.66, "end_s": 1.28, "duration_s": 2.02}
+{"id": "20261102T212523Z_pg1nie", "text": "Go back to Remmina.", "kind": "focus_app", "start_s": 1.14, "end_s": 2.08, "duration_s": 2.86}
+{"id": "20261102T212527Z_0mmgwc", "text": "Open Termius, please.", "kind": "launch_app", "start_s": 0.74, "end_s": 1.8, "duration_s": 2.43}
+{"id": "20261102T212530Z_7yirwy", "text": "Switch over to Tor Browser.", "kind": "focus_app", "start_s": 0.63, "end_s": 1.89, "duration_s": 2.69}
+{"id": "20261102T212533Z_1678dl", "text": "Open Transmission.", "kind": "launch_app", "start_s": 0.69, "end_s": 1.49, "duration_s": 2.07}
+{"id": "20261102T212556Z_o0zld1", "text": "Kill Zed.", "kind": "close_app", "start_s": 0.78, "end_s": 1.4, "duration_s": 1.93}
+{"id": "20261102T212559Z_nzliw2", "text": "Open Windsurf for me.", "kind": "launch_app", "start_s": 0.16, "end_s": 1.62, "duration_s": 2.31}
+{"id": "20261102T212602Z_64i76l", "text": "Close WhatsApp.", "kind": "close_app", "start_s": 0.01, "end_s": 1.45, "duration_s": 2.08}
+{"id": "20261102T212605Z_025t06", "text": "Open up Kodi.", "kind": "launch_app", "start_s": 0.85, "end_s": 1.69, "duration_s": 2.24}
+{"id": "20261102T212609Z_e8bamu", "text": "Take me to Haruna.", "kind": "focus_app", "start_s": 0.7, "end_s": 2.33, "duration_s": 2.34}
+{"id": "20261102T212643Z_a08cfj", "text": "Launch Mixxx.", "kind": "launch_app", "start_s": 0.8, "end_s": 1.55, "duration_s": 2.05}
+{"id": "20261102T212646Z_py4gc4", "text": "Go to Ardour.", "kind": "focus_app", "start_s": 0.55, "end_s": 1.44, "duration_s": 1.84}
+{"id": "20261102T212736Z_8jtl4s", "text": "Exit QGIS.", "kind": "close_app", "start_s": 0.57, "end_s": 1.71, "duration_s": 2.32}
+{"id": "20261102T212740Z_1gfaac", "text": "Please open Raspberry Pi Imager.", "kind": "launch_app", "start_s": 0.59, "end_s": 2.16, "duration_s": 2.85}
+{"id": "20261102T212743Z_7p7od7", "text": "Quit Synaptic.", "kind": "close_app", "start_s": 0.61, "end_s": 1.34, "duration_s": 2.07}
+{"id": "20261102T212746Z_bl78q0", "text": "Run Discover.", "kind": "launch_app", "start_s": 0.6, "end_s": 1.24, "duration_s": 2.15}
+{"id": "20261102T212749Z_fof8qk", "text": "Focus Virtual Machine Manager.", "kind": "focus_app", "start_s": 0.65, "end_s": 2.0, "duration_s": 2.75}
+{"id": "20261102T212752Z_k7o79o", "text": "Start Webcamoid.", "kind": "launch_app", "start_s": 0.5, "end_s": 1.44, "duration_s": 2.22}
+{"id": "20261102T212809Z_8b6ed5", "text": "Can you close Element?", "kind": "close_app", "start_s": 0.83, "end_s": 1.7, "duration_s": 2.14}
+{"id": "20261102T212812Z_8v7t0e", "text": "Get NeoChat up.", "kind": "launch_app", "start_s": 0.74, "end_s": 1.6, "duration_s": 2.31}
+{"id": "20261102T212815Z_x0ou9x", "text": "Shut Konversation.", "kind": "close_app", "start_s": 0.73, "end_s": 1.6, "duration_s": 2.1}
+{"id": "20261102T212818Z_vmtyfy", "text": "Could you start TickTick?", "kind": "launch_app", "start_s": 0.87, "end_s": 1.79, "duration_s": 2.31}
+{"id": "20261102T212821Z_riotrl", "text": "Jump to Sefaria.", "kind": "focus_app", "start_s": 0.76, "end_s": 1.59, "duration_s": 2.1}
+{"id": "20261102T212825Z_xadepl", "text": "Can you open Hebcal?", "kind": "launch_app", "start_s": 0.78, "end_s": 1.55, "duration_s": 2.08}
+{"id": "20261102T212828Z_h2cg61", "text": "Close Le Chat, please.", "kind": "close_app", "start_s": 0.7, "end_s": 1.69, "duration_s": 2.21}
+{"id": "20261102T212831Z_vxeo6s", "text": "I need Google Keep.", "kind": "launch_app", "start_s": 0.79, "end_s": 1.7, "duration_s": 2.27}
+{"id": "20261102T212834Z_eyq1eq", "text": "Go back to Google Photos.", "kind": "focus_app", "start_s": 0.7, "end_s": 1.89, "duration_s": 2.35}
+{"id": "20261102T212838Z_dps2ew", "text": "Open Google Translate, please.", "kind": "launch_app", "start_s": 0.79, "end_s": 2.07, "duration_s": 2.6}
+{"id": "20261102T212841Z_c33d5r", "text": "Switch over to Tresorit.", "kind": "focus_app", "start_s": 0.95, "end_s": 2.17, "duration_s": 2.63}
+{"id": "20261102T212844Z_gvtnlq", "text": "Open Dropbox.", "kind": "launch_app", "start_s": 0.69, "end_s": 1.49, "duration_s": 1.96}
+{"id": "20261102T212847Z_i9lo71", "text": "Switch to BleachBit.", "kind": "focus_app", "start_s": 0.61, "end_s": 1.44, "duration_s": 1.95}
+{"id": "20261102T212850Z_qhj9rq", "text": "Kill Stacer.", "kind": "close_app", "start_s": 0.67, "end_s": 1.32, "duration_s": 1.76}
+{"id": "20261102T212852Z_3fycnw", "text": "Open nvtop for me.", "kind": "launch_app", "start_s": 0.61, "end_s": 1.54, "duration_s": 2.06}
+{"id": "20261102T212855Z_p86flk", "text": "Close htop.", "kind": "close_app", "start_s": 0.6, "end_s": 1.24, "duration_s": 1.76}
+{"id": "20261102T212858Z_pwbfyh", "text": "Open up Vim.", "kind": "launch_app", "start_s": 0.89, "end_s": 1.6, "duration_s": 2.09}
+{"id": "20261102T212901Z_rwlwv8", "text": "Take me to Tilix.", "kind": "focus_app", "start_s": 0.79, "end_s": 1.73, "duration_s": 2.16}
+{"id": "20261102T212904Z_p9w8mr", "text": "Launch Shutter.", "kind": "launch_app", "start_s": 0.69, "end_s": 1.31, "duration_s": 1.76}
+{"id": "20261102T212907Z_twb83f", "text": "Go to ksnip.", "kind": "focus_app", "start_s": 0.9, "end_s": 1.7, "duration_s": 2.08}
+{"id": "20261102T212910Z_7nbwfd", "text": "Exit SimpleScreenRecorder.", "kind": "close_app", "start_s": 0.78, "end_s": 1.98, "duration_s": 2.41}
+{"id": "20261102T212913Z_bjc6ub", "text": "Please open Speedify.", "kind": "launch_app", "start_s": 0.18, "end_s": 1.66, "duration_s": 2.09}
+{"id": "20261102T212916Z_ya3htn", "text": "Quit ExpressVPN.", "kind": "close_app", "start_s": 0.81, "end_s": 1.79, "duration_s": 2.19}
+{"id": "20261102T212919Z_nbaab4", "text": "Run YubiKey Manager.", "kind": "launch_app", "start_s": 0.66, "end_s": 1.68, "duration_s": 2.14}
+{"id": "20261102T212922Z_6rkh99", "text": "Focus Insomnia.", "kind": "focus_app", "start_s": 0.75, "end_s": 1.57, "duration_s": 2.06}
+{"id": "20261102T212926Z_uu9ucf", "text": "Start MQTTX.", "kind": "launch_app", "start_s": 0.71, "end_s": 2.18, "duration_s": 2.63}
+{"id": "20261102T212929Z_9wdzlt", "text": "Bring up Skanpage.", "kind": "focus_app", "start_s": 0.74, "end_s": 1.68, "duration_s": 2.12}
+{"id": "20261102T212933Z_3y455l", "text": "Can you close PDF Arranger?", "kind": "close_app", "start_s": 1.56, "end_s": 2.83, "duration_s": 3.33}
+{"id": "20261102T212936Z_yd7nmh", "text": "Get Font Manager up.", "kind": "launch_app", "start_s": 0.71, "end_s": 1.56, "duration_s": 2.15}
+{"id": "20261102T212939Z_x10ysb", "text": "Shut Kamoso.", "kind": "close_app", "start_s": 0.61, "end_s": 1.36, "duration_s": 1.8}
+{"id": "20261102T212942Z_bt3opo", "text": "Could you start KSystemLog?", "kind": "launch_app", "start_s": 0.77, "end_s": 2.04, "duration_s": 2.49}
+{"id": "20261102T212946Z_z4ewj8", "text": "Jump to Repo Launcher.", "kind": "focus_app", "start_s": 0.66, "end_s": 1.68, "duration_s": 2.23}
+{"id": "20261102T212949Z_vqaij0", "text": "Can you open Voicenotes?", "kind": "launch_app", "start_s": 0.92, "end_s": 1.98, "duration_s": 2.46}
+{"id": "20261102T212952Z_wrhhnw", "text": "Show me Riverside.", "kind": "focus_app", "start_s": 0.62, "end_s": 1.55, "duration_s": 2.13}
+{"id": "20261102T212955Z_a7g8ay", "text": "I'm done with Airtable, close it.", "kind": "close_app", "start_s": 0.69, "end_s": 2.09, "duration_s": 2.58}
+{"id": "20261102T212958Z_yq2dbk", "text": "Load Nuclino.", "kind": "launch_app", "start_s": 0.69, "end_s": 1.46, "duration_s": 2.03}
+{"id": "20261102T213002Z_9c8pa6", "text": "Close Google Earth, please.", "kind": "close_app", "start_s": 0.77, "end_s": 1.89, "duration_s": 2.28}
+{"id": "20261104T234906Z_ge5eun", "text": "Bring up Windscribe.", "kind": "focus_app", "start_s": 0.6, "end_s": 1.6, "duration_s": 1.8}
+{"id": "20261104T234908Z_1px1uq", "text": "Close Windscribe.", "kind": "close_app", "start_s": 0.4, "end_s": 1.26, "duration_s": 1.58}
+{"id": "20261104T234910Z_1xa6sh", "text": "Switch to Konsole.", "kind": "focus_app", "start_s": 0.35, "end_s": 1.15, "duration_s": 1.46}
+{"id": "20261104T234911Z_ed4jl6", "text": "Kill Dolphin.", "kind": "close_app", "start_s": 0.28, "end_s": 0.89, "duration_s": 1.2}
+{"id": "20261104T234914Z_q6rm5u", "text": "Open Hebrish for me.", "kind": "launch_app", "start_s": 0.36, "end_s": 1.34, "duration_s": 1.7}
+{"id": "20261104T234916Z_q491gk", "text": "Close Hebrish Training.", "kind": "close_app", "start_s": 0.43, "end_s": 1.39, "duration_s": 1.91}
+{"id": "20261104T234918Z_f3jxu0", "text": "Take me to Kate.", "kind": "focus_app", "start_s": 0.49, "end_s": 1.25, "duration_s": 1.57}
+{"id": "20261104T234920Z_srjnmh", "text": "Go to Input Remapper.", "kind": "focus_app", "start_s": 0.36, "end_s": 1.55, "duration_s": 1.89}
+{"id": "20261104T234923Z_dtpdm4", "text": "Quit Voice Notepad.", "kind": "close_app", "start_s": 0.52, "end_s": 1.43, "duration_s": 1.82}
+{"id": "20261104T234925Z_2dcx8y", "text": "Focus Kimi Code.", "kind": "focus_app", "start_s": 0.41, "end_s": 1.4, "duration_s": 1.65}
+{"id": "20261104T234927Z_nb0ou4", "text": "Bring up Kdenlive.", "kind": "focus_app", "start_s": 0.44, "end_s": 1.38, "duration_s": 1.75}
+{"id": "20261104T234930Z_9l061n", "text": "I need CoreCtrl.", "kind": "launch_app", "start_s": 0.58, "end_s": 2.08, "duration_s": 2.37}
+{"id": "20261104T234932Z_k6gjev", "text": "Go back to Characters.", "kind": "focus_app", "start_s": 0.59, "end_s": 1.6, "duration_s": 1.93}
+{"id": "20261104T234935Z_n3pm19", "text": "Open Emoji Selector, please.", "kind": "launch_app", "start_s": 0.42, "end_s": 1.85, "duration_s": 2.19}
+{"id": "20261104T234938Z_35hght", "text": "Switch over to Samsung TV Remote.", "kind": "focus_app", "start_s": 0.61, "end_s": 2.33, "duration_s": 2.76}
+{"id": "20261104T234941Z_tragry", "text": "Open Maccabi Online.", "kind": "launch_app", "start_s": 0.51, "end_s": 1.63, "duration_s": 2.05}
+{"id": "20261104T234943Z_omfklv", "text": "Switch to Tzofar.", "kind": "focus_app", "start_s": 0.46, "end_s": 1.33, "duration_s": 1.97}
+{"id": "20261104T234946Z_pwfuvu", "text": "Kill Home Front Command.", "kind": "close_app", "start_s": 0.42, "end_s": 1.41, "duration_s": 2.05}
+{"id": "20261104T234952Z_a6evww", "text": "Open IBKR Desktop for me.", "kind": "launch_app", "start_s": 0.49, "end_s": 2.15, "duration_s": 2.43}
+{"id": "20261104T234954Z_vpyvs0", "text": "Close Mullvad Browser.", "kind": "close_app", "start_s": 0.41, "end_s": 1.41, "duration_s": 1.82}
+{"id": "20261104T234956Z_matl6s", "text": "Open up OnionShare.", "kind": "launch_app", "start_s": 0.41, "end_s": 1.35, "duration_s": 1.76}
+{"id": "20261104T234958Z_xk54s1", "text": "Take me to Zenmap.", "kind": "focus_app", "start_s": 0.33, "end_s": 1.08, "duration_s": 1.46}
+{"id": "20261104T235000Z_dyuef4", "text": "Launch OpenCode.", "kind": "launch_app", "start_s": 0.38, "end_s": 1.18, "duration_s": 1.57}
+{"id": "20261104T235003Z_2n0waz", "text": "In GIMP, crop the image.", "kind": "press_keys", "start_s": 0.45, "end_s": 1.73, "duration_s": 1.98}
+{"id": "20261104T235006Z_g8wgpo", "text": "In GIMP, export as PNG.", "kind": "press_keys", "start_s": 0.41, "end_s": 1.88, "duration_s": 2.27}
+{"id": "20261104T235009Z_ybrxtn", "text": "In GIMP, scale the image to 50%.", "kind": "press_keys", "start_s": 0.57, "end_s": 2.51, "duration_s": 2.93}
+{"id": "20261104T235012Z_qdfbqm", "text": "In GIMP, flip it horizontally.", "kind": "press_keys", "start_s": 0.44, "end_s": 1.94, "duration_s": 2.36}
+{"id": "20261104T235015Z_u8ijec", "text": "In GIMP, add a new layer.", "kind": "press_keys", "start_s": 0.49, "end_s": 1.73, "duration_s": 2.32}
+{"id": "20261104T235017Z_5awqkf", "text": "In GIMP, undo the last change.", "kind": "press_keys", "start_s": 0.3, "end_s": 1.8, "duration_s": 2.18}
+{"id": "20261104T235020Z_ak2mqg", "text": "In Kdenlive, render the project.", "kind": "press_keys", "start_s": 0.4, "end_s": 2.14, "duration_s": 2.41}
+{"id": "20261104T235023Z_659lbx", "text": "In Kdenlive, split the clip here.", "kind": "press_keys", "start_s": 0.52, "end_s": 2.2, "duration_s": 2.52}
+{"id": "20261104T235026Z_nve6k5", "text": "In Kdenlive, play from the start.", "kind": "press_keys", "start_s": 0.4, "end_s": 2.03, "duration_s": 2.38}
+{"id": "20261104T235029Z_xt8d1b", "text": "In Kdenlive, add a marker.", "kind": "press_keys", "start_s": 0.39, "end_s": 1.72, "duration_s": 2.12}
+{"id": "20261104T235032Z_gsaitn", "text": "In Kdenlive, zoom into the timeline.", "kind": "press_keys", "start_s": 0.49, "end_s": 2.17, "duration_s": 2.55}
+{"id": "20261104T235035Z_iph565", "text": "In Kdenlive, save the project.", "kind": "press_keys", "start_s": 0.4, "end_s": 1.99, "duration_s": 2.4}
+{"id": "20261104T235037Z_ltgvgj", "text": "In VLC, pause the video.", "kind": "press_keys", "start_s": 0.4, "end_s": 1.82, "duration_s": 2.28}
+{"id": "20261104T235041Z_d8zzf0", "text": "In VLC, skip forward 10 seconds.", "kind": "press_keys", "start_s": 0.44, "end_s": 2.52, "duration_s": 2.77}
+{"id": "20261104T235044Z_00klhm", "text": "In Obsidian, open today's note.", "kind": "press_keys", "start_s": 0.45, "end_s": 2.15, "duration_s": 2.67}
+{"id": "20261104T235047Z_unz55z", "text": "In VS Code, open the terminal.", "kind": "press_keys", "start_s": 0.43, "end_s": 2.0, "duration_s": 2.56}
+{"id": "20261104T235050Z_b46him", "text": "In OBS, start recording.", "kind": "press_keys", "start_s": 0.56, "end_s": 1.9, "duration_s": 2.42}
+{"id": "20261104T235052Z_x944ox", "text": "In OBS, stop recording.", "kind": "press_keys", "start_s": 0.35, "end_s": 1.69, "duration_s": 2.2}
+{"id": "20261104T235055Z_yc9epg", "text": "Please new tab.", "kind": "browser", "start_s": 0.36, "end_s": 1.03, "duration_s": 1.64}
+{"id": "20261104T235057Z_2ndg52", "text": "Open a new tab.", "kind": "browser", "start_s": 0.38, "end_s": 1.08, "duration_s": 1.65}
+{"id": "20261104T235059Z_4mnz1d", "text": "Close this tab.", "kind": "browser", "start_s": 0.38, "end_s": 1.13, "duration_s": 1.7}
+{"id": "20261104T235101Z_9d7ro4", "text": "Close the tab.", "kind": "browser", "start_s": 0.31, "end_s": 0.86, "duration_s": 1.59}
+{"id": "20261104T235104Z_otgc87", "text": "Reopen the tab I just closed.", "kind": "browser", "start_s": 0.59, "end_s": 1.95, "duration_s": 2.59}
+{"id": "20261104T235107Z_dbq9bp", "text": "Okay, reopen the tab I just closed.", "kind": "browser", "start_s": 0.5, "end_s": 2.38, "duration_s": 2.9}
+{"id": "20261104T235109Z_yrngff", "text": "Next tab.", "kind": "browser", "start_s": 0.35, "end_s": 0.87, "duration_s": 1.43}
+{"id": "20261104T235111Z_4t2ld4", "text": "Previous tab.", "kind": "browser", "start_s": 0.37, "end_s": 1.1, "duration_s": 1.47}
+{"id": "20261104T235114Z_trcj35", "text": "Go to the next tab.", "kind": "browser", "start_s": 0.47, "end_s": 1.27, "duration_s": 1.82}
+{"id": "20261104T235116Z_lms178", "text": "Go back a page.", "kind": "browser", "start_s": 0.56, "end_s": 1.28, "duration_s": 1.65}
+{"id": "20261104T235118Z_s3oww8", "text": "Can you go back a page?", "kind": "browser", "start_s": 0.52, "end_s": 1.52, "duration_s": 1.83}
+{"id": "20261104T235120Z_clyet3", "text": "Go forward.", "kind": "browser", "start_s": 0.58, "end_s": 1.36, "duration_s": 1.81}
+{"id": "20261104T235123Z_l0it8u", "text": "Refresh the page.", "kind": "browser", "start_s": 0.48, "end_s": 1.4, "duration_s": 1.9}
+{"id": "20261104T235125Z_eaggad", "text": "Reload.", "kind": "browser", "start_s": 0.37, "end_s": 0.86, "duration_s": 1.31}
+{"id": "20261104T235127Z_0k8upk", "text": "Open a new browser window.", "kind": "browser", "start_s": 0.37, "end_s": 1.51, "duration_s": 1.96}
+{"id": "20261104T235130Z_5kwtbh", "text": "Please open a new browser window.", "kind": "browser", "start_s": 0.47, "end_s": 2.13, "duration_s": 2.43}
+{"id": "20261104T235132Z_84fuwt", "text": "New incognito window.", "kind": "browser", "start_s": 0.31, "end_s": 1.44, "duration_s": 1.91}
+{"id": "20261104T235135Z_464bc7", "text": "Find on this page.", "kind": "browser", "start_s": 0.35, "end_s": 1.21, "duration_s": 1.74}
+{"id": "20261104T235137Z_7jthn1", "text": "Bookmark this page.", "kind": "browser", "start_s": 0.46, "end_s": 1.34, "duration_s": 1.89}
+{"id": "20261104T235139Z_w50pv8", "text": "Zoom in.", "kind": "browser", "start_s": 0.36, "end_s": 0.81, "duration_s": 1.2}
+{"id": "20261104T235141Z_7as7cn", "text": "Okay, zoom in.", "kind": "browser", "start_s": 0.35, "end_s": 1.11, "duration_s": 1.61}
+{"id": "20261104T235143Z_scr1r0", "text": "Zoom out.", "kind": "browser", "start_s": 0.34, "end_s": 0.96, "duration_s": 1.35}
+{"id": "20261104T235145Z_8659qe", "text": "Reset the zoom.", "kind": "browser", "start_s": 0.38, "end_s": 1.1, "duration_s": 1.74}
+{"id": "20261104T235147Z_a2eoul", "text": "Show my downloads.", "kind": "browser", "start_s": 0.43, "end_s": 1.31, "duration_s": 1.6}
+{"id": "20261104T235149Z_m1qxph", "text": "Open my history.", "kind": "browser", "start_s": 0.32, "end_s": 1.03, "duration_s": 1.42}
+{"id": "20261104T235151Z_z96cpa", "text": "Can you open my history?", "kind": "browser", "start_s": 0.38, "end_s": 1.35, "duration_s": 1.68}
+{"id": "20261104T235153Z_tjlaec", "text": "Go to the address bar.", "kind": "browser", "start_s": 0.44, "end_s": 1.38, "duration_s": 1.73}
+{"id": "20261104T235155Z_hljk2d", "text": "Open a new tab in Chrome.", "kind": "browser", "start_s": 0.29, "end_s": 1.33, "duration_s": 1.75}
+{"id": "20261104T235158Z_754rhp", "text": "Close the tab in Chrome.", "kind": "browser", "start_s": 0.41, "end_s": 1.4, "duration_s": 1.81}
+{"id": "20261104T235200Z_jlmptk", "text": "Open another tab.", "kind": "browser", "start_s": 0.3, "end_s": 1.12, "duration_s": 1.71}
+{"id": "20261104T235202Z_1khrdt", "text": "Please open another tab.", "kind": "browser", "start_s": 0.35, "end_s": 1.7, "duration_s": 2.03}
+{"id": "20261104T235204Z_p5nbfc", "text": "Shut this tab.", "kind": "browser", "start_s": 0.27, "end_s": 0.83, "duration_s": 1.29}
+{"id": "20261104T235206Z_dly6zx", "text": "Close all the other tabs.", "kind": "browser", "start_s": 0.39, "end_s": 1.5, "duration_s": 1.76}
+{"id": "20261104T235209Z_2v7sk9", "text": "Go to the first tab.", "kind": "browser", "start_s": 0.51, "end_s": 1.26, "duration_s": 1.68}
+{"id": "20261104T235211Z_fwywm0", "text": "Go to the last tab.", "kind": "browser", "start_s": 0.31, "end_s": 1.23, "duration_s": 1.62}
+{"id": "20261104T235213Z_nbmucf", "text": "Okay, go to the last tab.", "kind": "browser", "start_s": 0.33, "end_s": 1.5, "duration_s": 1.97}
+{"id": "20261104T235215Z_2yilgo", "text": "Switch to the next tab.", "kind": "browser", "start_s": 0.3, "end_s": 1.34, "duration_s": 1.69}
+{"id": "20261104T235217Z_kf2hsr", "text": "Back.", "kind": "browser", "start_s": 0.48, "end_s": 0.79, "duration_s": 1.17}
+{"id": "20261104T235219Z_t2f6s5", "text": "Forward a page.", "kind": "browser", "start_s": 0.43, "end_s": 1.11, "duration_s": 1.44}
+{"id": "20261104T235221Z_lxadnr", "text": "Hard refresh.", "kind": "browser", "start_s": 0.28, "end_s": 1.11, "duration_s": 1.47}
+{"id": "20261104T235223Z_nyprao", "text": "Can you hard refresh?", "kind": "browser", "start_s": 0.35, "end_s": 1.39, "duration_s": 1.78}
+{"id": "20261104T235225Z_vunx72", "text": "Scroll down.", "kind": "browser", "start_s": 0.28, "end_s": 0.95, "duration_s": 1.38}
+{"id": "20261104T235227Z_yneqpg", "text": "Scroll up.", "kind": "browser", "start_s": 0.34, "end_s": 1.0, "duration_s": 1.49}
+{"id": "20261104T235229Z_6f2ehq", "text": "Go to the top of the page.", "kind": "browser", "start_s": 0.24, "end_s": 1.46, "duration_s": 1.77}
+{"id": "20261104T235232Z_1olpim", "text": "New private window.", "kind": "browser", "start_s": 0.43, "end_s": 1.41, "duration_s": 1.78}
+{"id": "20261104T235234Z_s14am8", "text": "Please new private window.", "kind": "browser", "start_s": 0.48, "end_s": 1.8, "duration_s": 2.15}
+{"id": "20261104T235237Z_kv6sfa", "text": "Open the downloads page.", "kind": "browser", "start_s": 0.36, "end_s": 1.46, "duration_s": 1.81}
+{"id": "20261104T235239Z_ht5ble", "text": "Clear the address bar.", "kind": "browser", "start_s": 0.35, "end_s": 1.25, "duration_s": 1.58}
+{"id": "20261104T235241Z_z5hzj8", "text": "Copy the link.", "kind": "browser", "start_s": 0.48, "end_s": 1.28, "duration_s": 1.65}
+{"id": "20261104T235243Z_5sb1uk", "text": "Make the text bigger.", "kind": "browser", "start_s": 0.45, "end_s": 1.33, "duration_s": 1.96}
+{"id": "20261104T235246Z_0rwd6p", "text": "Okay, make the text bigger.", "kind": "browser", "start_s": 0.22, "end_s": 1.7, "duration_s": 2.11}
+{"id": "20261104T235248Z_4pa8cb", "text": "Make the text smaller.", "kind": "browser", "start_s": 0.37, "end_s": 1.32, "duration_s": 1.74}
+{"id": "20261104T235251Z_ldy7t1", "text": "Find the word pricing on this page.", "kind": "browser", "start_s": 0.37, "end_s": 1.93, "duration_s": 2.24}
+{"id": "20261104T235353Z_bfdn5h", "text": "Maximise this window.", "kind": "window", "start_s": 0.37, "end_s": 1.46, "duration_s": 1.7}
+{"id": "20261104T235356Z_rmic8e", "text": "Please maximise this window.", "kind": "window", "start_s": 0.29, "end_s": 1.62, "duration_s": 1.93}
+{"id": "20261104T235358Z_41hian", "text": "Minimise this window.", "kind": "window", "start_s": 0.43, "end_s": 1.32, "duration_s": 1.65}
+{"id": "20261104T235400Z_eu0tcs", "text": "Minimise it.", "kind": "window", "start_s": 0.36, "end_s": 1.05, "duration_s": 1.38}
+{"id": "20261104T235402Z_rz3bn7", "text": "Close this window.", "kind": "window", "start_s": 0.38, "end_s": 1.1, "duration_s": 1.42}
+{"id": "20261104T235404Z_np4c32", "text": "Make this full screen.", "kind": "window", "start_s": 0.43, "end_s": 1.33, "duration_s": 1.71}
+{"id": "20261104T235406Z_v2e3na", "text": "Okay, make this full screen.", "kind": "window", "start_s": 0.22, "end_s": 1.46, "duration_s": 1.77}
+{"id": "20261104T235408Z_dccm4e", "text": "Exit full screen.", "kind": "window", "start_s": 0.44, "end_s": 1.27, "duration_s": 1.61}
+{"id": "20261104T235410Z_fmteax", "text": "Snap this to the right.", "kind": "window", "start_s": 0.35, "end_s": 1.36, "duration_s": 1.65}
+{"id": "20261104T235412Z_m2pxcu", "text": "Snap it left.", "kind": "window", "start_s": 0.29, "end_s": 1.12, "duration_s": 1.64}
+{"id": "20261104T235415Z_qsw5mu", "text": "Tile this to the top.", "kind": "window", "start_s": 0.34, "end_s": 1.21, "duration_s": 1.62}
+{"id": "20261104T235417Z_mraq7x", "text": "Can you tile this to the top?", "kind": "window", "start_s": 0.4, "end_s": 1.62, "duration_s": 2.06}
+{"id": "20261104T235419Z_a490ii", "text": "Tile this to the bottom.", "kind": "window", "start_s": 0.49, "end_s": 1.4, "duration_s": 1.8}
+{"id": "20261104T235422Z_g0xrls", "text": "Show the desktop.", "kind": "window", "start_s": 0.48, "end_s": 1.26, "duration_s": 1.64}
+{"id": "20261104T235424Z_kl013m", "text": "Show me all windows.", "kind": "window", "start_s": 0.35, "end_s": 1.45, "duration_s": 1.65}
+{"id": "20261104T235425Z_44m9ol", "text": "Next window.", "kind": "window", "start_s": 0.36, "end_s": 1.09, "duration_s": 1.38}
+{"id": "20261104T235428Z_mde44h", "text": "Please next window.", "kind": "window", "start_s": 0.39, "end_s": 1.4, "duration_s": 1.7}
+{"id": "20261104T235430Z_kraump", "text": "Switch windows.", "kind": "window", "start_s": 0.06, "end_s": 1.22, "duration_s": 1.45}
+{"id": "20261105T011903Z_t4uo8c", "text": "Open Obsidian.", "kind": "launch_app", "start_s": 0.55, "end_s": 1.34, "duration_s": 1.52}
+{"id": "20261105T011905Z_39ta4s", "text": "Open Filelight.", "kind": "launch_app", "start_s": 0.44, "end_s": 1.35, "duration_s": 1.71}
+{"id": "20261105T011907Z_1ceph3", "text": "Close LocalSend.", "kind": "close_app", "start_s": 0.49, "end_s": 1.46, "duration_s": 1.55}
+{"id": "20261105T011909Z_ls9bsh", "text": "Open Termius.", "kind": "launch_app", "start_s": 0.54, "end_s": 1.4, "duration_s": 1.62}
+{"id": "20261105T011912Z_lz37a6", "text": "Open Raspberry Pi Imager.", "kind": "launch_app", "start_s": 0.48, "end_s": 1.73, "duration_s": 2.11}
+{"id": "20261105T011914Z_to8js5", "text": "Close Le Chat.", "kind": "close_app", "start_s": 0.43, "end_s": 1.28, "duration_s": 1.47}
+{"id": "20261105T011916Z_cq6zt3", "text": "Open Google Translate.", "kind": "launch_app", "start_s": 0.36, "end_s": 1.5, "duration_s": 1.65}
+{"id": "20261105T011918Z_wtzihp", "text": "Open Speedify.", "kind": "launch_app", "start_s": 0.47, "end_s": 1.43, "duration_s": 1.64}
+{"id": "20261105T011920Z_6fsauo", "text": "Close Google Earth.", "kind": "close_app", "start_s": 0.49, "end_s": 1.32, "duration_s": 1.56}
+{"id": "20261105T011922Z_b06ptt", "text": "Open Emoji Selector.", "kind": "launch_app", "start_s": 0.41, "end_s": 1.56, "duration_s": 1.78}
+{"id": "20261105T011924Z_pybnja", "text": "Maximise.", "kind": "window", "start_s": 0.52, "end_s": 1.27, "duration_s": 1.46}
+{"id": "20261105T011926Z_0awhy0", "text": "Minimise.", "kind": "window", "start_s": 0.44, "end_s": 1.15, "duration_s": 1.43}
+{"id": "20261105T011928Z_9o54dw", "text": "Okay, minimise.", "kind": "window", "start_s": 0.49, "end_s": 1.57, "duration_s": 1.77}
+{"id": "20261105T011930Z_plopph", "text": "Restore the window.", "kind": "window", "start_s": 0.56, "end_s": 1.33, "duration_s": 1.56}
+{"id": "20261105T011933Z_s0qwys", "text": "Unmaximise this.", "kind": "window", "start_s": 0.56, "end_s": 1.47, "duration_s": 1.76}
+{"id": "20261105T011935Z_r818op", "text": "Put this on the left half.", "kind": "window", "start_s": 0.49, "end_s": 1.47, "duration_s": 1.79}
+{"id": "20261105T011937Z_ah3w9u", "text": "Put this on the right half.", "kind": "window", "start_s": 0.48, "end_s": 1.52, "duration_s": 1.74}
+{"id": "20261105T011939Z_iry5xf", "text": "Can you put this on the right half?", "kind": "window", "start_s": 0.44, "end_s": 1.63, "duration_s": 1.76}
+{"id": "20261105T011942Z_r7kk52", "text": "Move this to the top left corner.", "kind": "window", "start_s": 0.37, "end_s": 1.76, "duration_s": 1.97}
+{"id": "20261105T011944Z_up5fdm", "text": "Close it.", "kind": "window", "start_s": 0.52, "end_s": 1.08, "duration_s": 1.28}
+{"id": "20261105T011945Z_92ue8o", "text": "Close the window.", "kind": "window", "start_s": 0.42, "end_s": 1.11, "duration_s": 1.27}
+{"id": "20261105T011948Z_hmy4km", "text": "Show all my windows.", "kind": "window", "start_s": 0.55, "end_s": 1.57, "duration_s": 1.77}
+{"id": "20261105T011950Z_gtcehb", "text": "Go to the next window.", "kind": "window", "start_s": 0.77, "end_s": 1.62, "duration_s": 1.88}
+{"id": "20261105T011952Z_37qhdh", "text": "Previous window.", "kind": "window", "start_s": 0.56, "end_s": 1.34, "duration_s": 1.55}
+{"id": "20261105T011954Z_plqtqi", "text": "Switch to the next desktop.", "kind": "window", "start_s": 0.43, "end_s": 1.5, "duration_s": 1.81}
+{"id": "20261105T011957Z_m7miwa", "text": "Go to the previous desktop.", "kind": "window", "start_s": 0.52, "end_s": 1.68, "duration_s": 1.95}
+{"id": "20261105T011959Z_46xfy5", "text": "Okay, go to the previous desktop.", "kind": "window", "start_s": 0.37, "end_s": 1.86, "duration_s": 2.08}
+{"id": "20261105T012001Z_pnucos", "text": "Hide everything.", "kind": "window", "start_s": 0.02, "end_s": 0.96, "duration_s": 1.16}
+{"id": "20261105T012003Z_4eip3u", "text": "Peek at the desktop.", "kind": "window", "start_s": 0.35, "end_s": 1.09, "duration_s": 1.33}
+{"id": "20261105T012004Z_p3klrv", "text": "Lock the screen.", "kind": "window", "start_s": 0.35, "end_s": 1.03, "duration_s": 1.19}
+{"id": "20261105T012709Z_ita7d8", "text": "Undo.", "kind": "press_keys", "start_s": 0.48, "end_s": 1.03, "duration_s": 1.44}
+{"id": "20261105T012711Z_1wb3hl", "text": "Redo.", "kind": "press_keys", "start_s": 0.16, "end_s": 1.22, "duration_s": 1.45}
+{"id": "20261105T012713Z_rd9wdl", "text": "Copy that.", "kind": "press_keys", "start_s": 0.61, "end_s": 1.26, "duration_s": 1.71}
+{"id": "20261105T012715Z_1nmtt7", "text": "Paste.", "kind": "press_keys", "start_s": 0.72, "end_s": 1.19, "duration_s": 1.48}
+{"id": "20261105T012717Z_0rul3o", "text": "Select all.", "kind": "press_keys", "start_s": 0.53, "end_s": 1.38, "duration_s": 1.5}
+{"id": "20261105T012719Z_he1zvu", "text": "Okay, select all.", "kind": "press_keys", "start_s": 0.52, "end_s": 1.62, "duration_s": 1.91}
+{"id": "20261105T012721Z_b208s5", "text": "Save the file.", "kind": "press_keys", "start_s": 0.45, "end_s": 1.22, "duration_s": 1.36}
+{"id": "20261105T012800Z_lhx0f1", "text": "Press enter.", "kind": "press_keys", "start_s": 0.65, "end_s": 1.27, "duration_s": 1.5}
+{"id": "20261105T012802Z_zgnhyj", "text": "Press escape.", "kind": "press_keys", "start_s": 0.44, "end_s": 1.2, "duration_s": 1.33}
+{"id": "20261105T012804Z_njlhy4", "text": "Control S.", "kind": "press_keys", "start_s": 0.12, "end_s": 1.35, "duration_s": 1.51}
+{"id": "20261105T012806Z_0kkhxf", "text": "Control Z.", "kind": "press_keys", "start_s": 0.33, "end_s": 1.24, "duration_s": 1.51}
+{"id": "20261105T012808Z_9nacay", "text": "Save this.", "kind": "press_keys", "start_s": 0.11, "end_s": 1.15, "duration_s": 1.36}
+{"id": "20261105T012810Z_qcwz3m", "text": "Print this page.", "kind": "press_keys", "start_s": 0.12, "end_s": 1.35, "duration_s": 1.63}
+{"id": "20261105T012812Z_na90ay", "text": "Cut.", "kind": "press_keys", "start_s": 0.56, "end_s": 1.0, "duration_s": 1.27}
+{"id": "20261105T012813Z_v3bgqm", "text": "Copy.", "kind": "press_keys", "start_s": 0.47, "end_s": 0.88, "duration_s": 1.24}
+{"id": "20261105T012815Z_o0s713", "text": "Paste that.", "kind": "press_keys", "start_s": 0.51, "end_s": 1.3, "duration_s": 1.34}
+{"id": "20261105T012817Z_1z7005", "text": "Delete that.", "kind": "press_keys", "start_s": 0.49, "end_s": 1.08, "duration_s": 1.31}
+{"id": "20261105T012819Z_mxnif6", "text": "Press tab.", "kind": "press_keys", "start_s": 0.44, "end_s": 1.09, "duration_s": 1.22}
+{"id": "20261105T012821Z_06mwey", "text": "Okay, press tab.", "kind": "press_keys", "start_s": 0.34, "end_s": 1.28, "duration_s": 1.4}
+{"id": "20261105T012823Z_xpdw8g", "text": "Press space.", "kind": "press_keys", "start_s": 0.43, "end_s": 1.34, "duration_s": 1.34}
+{"id": "20261105T012825Z_irefjb", "text": "Press backspace.", "kind": "press_keys", "start_s": 0.39, "end_s": 1.55, "duration_s": 1.56}
+{"id": "20261105T012826Z_d24bzm", "text": "Alt tab.", "kind": "press_keys", "start_s": 0.03, "end_s": 1.27, "duration_s": 1.27}
+{"id": "20261105T012828Z_dcmfe2", "text": "Control C.", "kind": "press_keys", "start_s": 0.15, "end_s": 1.36, "duration_s": 1.38}
+{"id": "20261105T012830Z_tsq6mq", "text": "Control V.", "kind": "press_keys", "start_s": 0.48, "end_s": 1.17, "duration_s": 1.46}
+{"id": "20261105T012832Z_g9f4cl", "text": "Control W.", "kind": "press_keys", "start_s": 0.33, "end_s": 1.25, "duration_s": 1.66}
+{"id": "20261105T012835Z_nxmi6k", "text": "Control T.", "kind": "press_keys", "start_s": 0.45, "end_s": 1.2, "duration_s": 1.61}
+{"id": "20261105T012837Z_z3g4m0", "text": "Control shift T.", "kind": "press_keys", "start_s": 0.5, "end_s": 1.56, "duration_s": 1.86}
+{"id": "20261105T012839Z_glu5al", "text": "Alt F4.", "kind": "press_keys", "start_s": 0.4, "end_s": 1.26, "duration_s": 1.52}
+{"id": "20261105T012841Z_epg4lc", "text": "Press F5.", "kind": "press_keys", "start_s": 0.34, "end_s": 1.29, "duration_s": 1.49}
+{"id": "20261105T013129Z_k0rjlz", "text": "Press F11.", "kind": "press_keys", "start_s": 0.08, "end_s": 1.53, "duration_s": 1.73}
+{"id": "20261105T013131Z_azxai7", "text": "Hit enter.", "kind": "press_keys", "start_s": 0.32, "end_s": 0.98, "duration_s": 1.08}
+{"id": "20261105T013133Z_6cqcyl", "text": "Okay, hit enter.", "kind": "press_keys", "start_s": 0.1, "end_s": 1.4, "duration_s": 1.57}
+{"id": "20261105T013135Z_634yk2", "text": "Page down.", "kind": "press_keys", "start_s": 0.45, "end_s": 1.07, "duration_s": 1.39}
+{"id": "20261105T013137Z_x1w6vd", "text": "Page up.", "kind": "press_keys", "start_s": 0.34, "end_s": 0.9, "duration_s": 1.25}
+{"id": "20261105T013139Z_qglmcn", "text": "Press home.", "kind": "press_keys", "start_s": 0.35, "end_s": 0.96, "duration_s": 1.2}
+{"id": "20261105T013140Z_qqlg7d", "text": "Press end.", "kind": "press_keys", "start_s": 0.07, "end_s": 1.24, "duration_s": 1.4}
+{"id": "20261105T013142Z_tovh15", "text": "Can you press end?", "kind": "press_keys", "start_s": 0.35, "end_s": 1.36, "duration_s": 1.42}
+{"id": "20261105T013144Z_hbbqwe", "text": "Select everything.", "kind": "press_keys", "start_s": 0.07, "end_s": 1.26, "duration_s": 1.43}
+{"id": "20261105T013147Z_p0mfbm", "text": "Close the dialog.", "kind": "press_keys", "start_s": 0.27, "end_s": 1.45, "duration_s": 1.71}
+{"id": "20261105T013149Z_nrvlo4", "text": "Press the up arrow.", "kind": "press_keys", "start_s": 0.35, "end_s": 1.31, "duration_s": 1.58}
+{"id": "20261105T013151Z_t7t62b", "text": "Press the down arrow.", "kind": "press_keys", "start_s": 0.35, "end_s": 1.27, "duration_s": 1.62}
+{"id": "20261105T013155Z_sgmaa4", "text": "Search for Ubuntu 26.04 release notes.", "kind": "web_search", "start_s": 0.53, "end_s": 3.51, "duration_s": 3.53}
+{"id": "20261105T013159Z_0e7iya", "text": "Search for KDE Plasma keyboard shortcuts.", "kind": "web_search", "start_s": 0.28, "end_s": 3.34, "duration_s": 3.37}
+{"id": "20261105T013201Z_ubm25x", "text": "Look up the weather in Tel Aviv.", "kind": "web_search", "start_s": 0.39, "end_s": 1.82, "duration_s": 1.95}
+{"id": "20261105T013204Z_890du4", "text": "Search for the Kdenlive manual.", "kind": "web_search", "start_s": 0.42, "end_s": 1.88, "duration_s": 2.11}
+{"id": "20261105T013207Z_r719au", "text": "Google how to resize a partition.", "kind": "web_search", "start_s": 0.56, "end_s": 2.25, "duration_s": 2.61}
+{"id": "20261105T013210Z_qws0ii", "text": "Okay, Google how to resize a partition.", "kind": "web_search", "start_s": 0.45, "end_s": 2.53, "duration_s": 2.79}
+{"id": "20261105T013213Z_kwbffl", "text": "Search for train times to Haifa.", "kind": "web_search", "start_s": 0.46, "end_s": 1.82, "duration_s": 2.08}
+{"id": "20261105T013216Z_w46kub", "text": "Look up the exchange rate for dollars to shekels.", "kind": "web_search", "start_s": 0.46, "end_s": 2.82, "duration_s": 3.09}
+{"id": "20261105T013223Z_mhmvkz", "text": "Search for Parakeet TDT on Hugging Face.", "kind": "web_search", "start_s": 0.57, "end_s": 3.5, "duration_s": 3.64}
+{"id": "20261105T013226Z_0quwzt", "text": "Search YouTube for Audacity noise reduction.", "kind": "web_search", "start_s": 0.07, "end_s": 2.39, "duration_s": 2.62}
+{"id": "20261105T013231Z_399bop", "text": "Can you search YouTube for Audacity noise reduction?", "kind": "web_search", "start_s": 0.37, "end_s": 3.34, "duration_s": 3.58}
+{"id": "20261105T013233Z_b029gl", "text": "Search for a pizza place near me.", "kind": "web_search", "start_s": 0.42, "end_s": 1.8, "duration_s": 2.11}
+{"id": "20261105T013236Z_kjful6", "text": "Search for flights to London.", "kind": "web_search", "start_s": 0.35, "end_s": 1.69, "duration_s": 1.87}
+{"id": "20261105T013238Z_q84jej", "text": "Google the Kubernetes docs.", "kind": "web_search", "start_s": 0.06, "end_s": 1.89, "duration_s": 2.05}
+{"id": "20261105T013241Z_v5vux5", "text": "Search for KDE Connect setup.", "kind": "web_search", "start_s": 0.0, "end_s": 2.04, "duration_s": 2.36}
+{"id": "20261105T013244Z_ud8icp", "text": "Look up the Hebrew word for receipt.", "kind": "web_search", "start_s": 0.0, "end_s": 2.05, "duration_s": 2.23}
+{"id": "20261105T013248Z_epf599", "text": "Search for opening hours of the Rami Levy in Talpiot.", "kind": "web_search", "start_s": 0.49, "end_s": 3.22, "duration_s": 3.38}
+{"id": "20261105T013251Z_9zx7v4", "text": "Search for how to install a Flatpak.", "kind": "web_search", "start_s": 0.36, "end_s": 1.8, "duration_s": 2.36}
+{"id": "20261105T013254Z_9tbvbe", "text": "Look up the price of a Raspberry Pi 5.", "kind": "web_search", "start_s": 0.42, "end_s": 2.44, "duration_s": 2.59}
+{"id": "20261105T013257Z_ilcmkp", "text": "Okay, look up the price of a Raspberry Pi 5.", "kind": "web_search", "start_s": 0.0, "end_s": 3.17, "duration_s": 3.24}
+{"id": "20261105T013300Z_et5gcx", "text": "Search for the Shabbat times in Jerusalem.", "kind": "web_search", "start_s": 0.44, "end_s": 2.27, "duration_s": 2.46}
+{"id": "20261105T013422Z_pusrri", "text": "Search for Konsole profiles.", "kind": "web_search", "start_s": 0.34, "end_s": 2.0, "duration_s": 2.13}
+{"id": "20261105T013425Z_p3kna5", "text": "Search for Audacity export to FLAC.", "kind": "web_search", "start_s": 0.0, "end_s": 2.4, "duration_s": 2.55}
+{"id": "20261105T013428Z_b7njk6", "text": "Search for Wayland screen sharing.", "kind": "web_search", "start_s": 0.46, "end_s": 1.87, "duration_s": 2.05}
+{"id": "20261105T013430Z_st7o0u", "text": "Can you search for Wayland screen sharing?", "kind": "web_search", "start_s": 0.38, "end_s": 2.08, "duration_s": 2.26}
+{"id": "20261105T013433Z_fjm31y", "text": "Look up the time in New York.", "kind": "web_search", "start_s": 0.36, "end_s": 1.48, "duration_s": 1.81}
+{"id": "20261105T013436Z_2loi7h", "text": "Search Hugging Face for Hebrew speech datasets.", "kind": "web_search", "start_s": 0.0, "end_s": 2.65, "duration_s": 2.89}
+{"id": "20261105T013439Z_ipncd3", "text": "Search GitHub for whisper.cpp.", "kind": "web_search", "start_s": 0.3, "end_s": 2.18, "duration_s": 2.31}
+{"id": "20261105T013441Z_vovh08", "text": "Search for nearby pharmacies.", "kind": "web_search", "start_s": 0.38, "end_s": 1.88, "duration_s": 2.11}
+{"id": "20261105T013444Z_8j58kq", "text": "Look up the bus to the Kotel.", "kind": "web_search", "start_s": 0.42, "end_s": 1.83, "duration_s": 2.12}
+{"id": "20261105T013446Z_h0at3q", "text": "Go to BBC News.", "kind": "open_url", "start_s": 0.05, "end_s": 1.64, "duration_s": 1.77}
+{"id": "20261105T013448Z_91nvjx", "text": "Open GitHub.", "kind": "open_url", "start_s": 0.02, "end_s": 1.32, "duration_s": 1.56}
+{"id": "20261105T013451Z_xsegrl", "text": "Go to Hugging Face.", "kind": "open_url", "start_s": 0.4, "end_s": 1.51, "duration_s": 1.75}
+{"id": "20261105T013452Z_iif8t0", "text": "Open YouTube.", "kind": "open_url", "start_s": 0.14, "end_s": 1.23, "duration_s": 1.24}
+{"id": "20261105T013454Z_qy2bkl", "text": "Go to Ynet.", "kind": "open_url", "start_s": 0.0, "end_s": 1.32, "duration_s": 1.39}
+{"id": "20261105T013456Z_j5oeay", "text": "Okay, go to Ynet.", "kind": "open_url", "start_s": 0.28, "end_s": 1.57, "duration_s": 1.63}
+{"id": "20261105T013458Z_nk0oq3", "text": "Open Gmail.", "kind": "open_url", "start_s": 0.28, "end_s": 1.04, "duration_s": 1.33}
+{"id": "20261105T013500Z_9jgoco", "text": "Go to hebrish.app.", "kind": "open_url", "start_s": 0.4, "end_s": 1.59, "duration_s": 1.76}
+{"id": "20261105T013503Z_iyzmwk", "text": "Open Google Drive.", "kind": "open_url", "start_s": 0.12, "end_s": 1.39, "duration_s": 1.54}
+{"id": "20261105T013505Z_qa6a1b", "text": "Go to the Times of Israel.", "kind": "open_url", "start_s": 0.03, "end_s": 1.69, "duration_s": 1.75}
+{"id": "20261105T013507Z_vczi7i", "text": "Can you go to the Times of Israel?", "kind": "open_url", "start_s": 0.42, "end_s": 1.67, "duration_s": 1.79}
+{"id": "20261105T013510Z_w224nk", "text": "Open Chrome and go to GitHub.", "kind": "open_url", "start_s": 0.3, "end_s": 2.06, "duration_s": 2.23}
+{"id": "20261105T013512Z_w31rux", "text": "Open Wikipedia.", "kind": "open_url", "start_s": 0.29, "end_s": 1.22, "duration_s": 1.45}
+{"id": "20261105T013514Z_wqqv12", "text": "Go to Reddit.", "kind": "open_url", "start_s": 0.15, "end_s": 1.25, "duration_s": 1.3}
+{"id": "20261105T013515Z_ku3zlv", "text": "Open Hacker News.", "kind": "open_url", "start_s": 0.29, "end_s": 1.38, "duration_s": 1.39}
+{"id": "20261105T013518Z_xi0hy3", "text": "Go to Google Calendar.", "kind": "open_url", "start_s": 0.35, "end_s": 1.51, "duration_s": 1.77}
+{"id": "20261105T013520Z_t2ypds", "text": "Open my Gmail inbox.", "kind": "open_url", "start_s": 0.32, "end_s": 1.68, "duration_s": 1.84}
+{"id": "20261105T013522Z_jia51r", "text": "Go to the Hebrish site.", "kind": "open_url", "start_s": 0.01, "end_s": 1.62, "duration_s": 1.62}
+{"id": "20261105T013525Z_kiqmts", "text": "Open ChatGPT in the browser.", "kind": "open_url", "start_s": 0.28, "end_s": 2.14, "duration_s": 2.18}
+{"id": "20261109T094332Z_z8dwmw", "text": "Fold all.", "kind": "kate_vscode_editing", "start_s": 1.22, "end_s": 1.73, "duration_s": 2.05}
+{"id": "20261109T094356Z_og16ot", "text": "Click the link.", "kind": "on_screen", "start_s": 0.86, "end_s": 1.48, "duration_s": 1.8}
+{"id": "20261109T094409Z_evc5jf", "text": "I want to read Haaretz.", "kind": "open_url", "start_s": 0.96, "end_s": 2.09, "duration_s": 2.38}
+{"id": "20261109T094506Z_yhzqxd", "text": "Hey, can you pull up Hugging Face for me?", "kind": "open_url", "start_s": 1.43, "end_s": 3.19, "duration_s": 3.74}
+{"id": "20261109T094511Z_26infh", "text": "Hide all windows.", "kind": "window", "start_s": 1.63, "end_s": 2.63, "duration_s": 3.16}
+{"id": "20261109T094520Z_u6ypuq", "text": "Hide the sidebar.", "kind": "kate_vscode_editing", "start_s": 1.36, "end_s": 2.27, "duration_s": 2.82}
+{"id": "20261109T094553Z_npe7ag", "text": "Could you go to the previous desktop?", "kind": "window", "start_s": 1.2, "end_s": 2.66, "duration_s": 3.06}
+{"id": "20261109T094556Z_88nolu", "text": "Um, search for the best hotels in Jerusalem.", "kind": "web_search", "start_s": 1.02, "end_s": 3.03, "duration_s": 3.33}
+{"id": "20261109T094559Z_zoc32z", "text": "Add a bookmark here.", "kind": "kate_vscode_editing", "start_s": 1.02, "end_s": 1.89, "duration_s": 2.21}
+{"id": "20261109T094604Z_tua330", "text": "Delete this filter.", "kind": "gmail", "start_s": 1.11, "end_s": 1.9, "duration_s": 2.19}
+{"id": "20261109T094612Z_6zhvob", "text": "Go back to the previous site.", "kind": "browser", "start_s": 1.11, "end_s": 2.39, "duration_s": 2.67}
+{"id": "20261109T094623Z_bd6bus", "text": "Remove this label.", "kind": "gmail", "start_s": 1.03, "end_s": 1.89, "duration_s": 2.19}
+{"id": "20261109T094639Z_pfqf9i", "text": "Open the TV.", "kind": "launch_app", "start_s": 0.96, "end_s": 1.75, "duration_s": 2.07}
+{"id": "20261109T094652Z_er7es6", "text": "Match the whole word.", "kind": "kate_vscode_editing", "start_s": 0.85, "end_s": 1.69, "duration_s": 1.97}
+{"id": "20261109T094709Z_maf5cu", "text": "Set the tab size to 2.", "kind": "kate_vscode_editing", "start_s": 1.06, "end_s": 2.26, "duration_s": 2.57}
+{"id": "20261109T102955Z_st8trk", "text": "Create a new label.", "kind": "gmail", "start_s": 1.28, "end_s": 2.15, "duration_s": 2.46}
+{"id": "20261109T103021Z_dhrtow", "text": "YouTube, go.", "kind": "open_url", "start_s": 0.75, "end_s": 1.71, "duration_s": 2.02}
+{"id": "20261109T103051Z_2cm4ar", "text": "Mark as read.", "kind": "gmail", "start_s": 0.85, "end_s": 1.8, "duration_s": 2.08}
+{"id": "20261109T103101Z_w03fcm", "text": "Join these lines.", "kind": "kate_vscode_editing", "start_s": 1.0, "end_s": 1.95, "duration_s": 2.24}
+{"id": "20261109T103122Z_aalbyz", "text": "Pick the first one.", "kind": "on_screen", "start_s": 0.94, "end_s": 1.78, "duration_s": 2.05}
+{"id": "20261109T103127Z_57mw50", "text": "Turn off word wrap.", "kind": "kate_vscode_editing", "start_s": 0.94, "end_s": 1.88, "duration_s": 2.16}
+{"id": "20261109T103153Z_501o7c", "text": "Hey, throw YouTube on the screen.", "kind": "open_url", "start_s": 0.54, "end_s": 2.38, "duration_s": 2.71}
+{"id": "20261109T103331Z_33c2lm", "text": "Minimise this.", "kind": "window", "start_s": 0.67, "end_s": 1.41, "duration_s": 1.7}
+{"id": "20261109T103504Z_ez9mpl", "text": "Open this folder in VS Code.", "kind": "kate_vscode_editing", "start_s": 1.07, "end_s": 2.68, "duration_s": 2.95}
+{"id": "20261109T103519Z_csyluh", "text": "Delete this line.", "kind": "kate_vscode_editing", "start_s": 0.82, "end_s": 1.55, "duration_s": 1.86}
+{"id": "20261109T103607Z_gahd31", "text": "Tile this to the bottom half.", "kind": "window", "start_s": 0.95, "end_s": 2.02, "duration_s": 2.25}
+{"id": "20261109T103609Z_z115p0", "text": "Empty the trash in Gmail.", "kind": "gmail", "start_s": 0.82, "end_s": 1.99, "duration_s": 2.31}
+{"id": "20261109T103626Z_yarafn", "text": "Move forward in the browser history.", "kind": "browser", "start_s": 0.73, "end_s": 2.09, "duration_s": 2.39}
+{"id": "20261109T103732Z_xzmoow", "text": "Open Emergency Alerts.", "kind": "launch_app", "start_s": 0.79, "end_s": 2.02, "duration_s": 2.3}
+{"id": "20261109T103745Z_jr5zrc", "text": "Go to desktop 1.", "kind": "window", "start_s": 1.0, "end_s": 1.95, "duration_s": 2.22}
+{"id": "20261109T103851Z_hvp4xm", "text": "Uncomment this block.", "kind": "kate_vscode_editing", "start_s": 0.67, "end_s": 1.59, "duration_s": 1.79}
+{"id": "20261109T103853Z_0wyigo", "text": "Step over.", "kind": "kate_vscode_editing", "start_s": 0.62, "end_s": 1.26, "duration_s": 1.56}
+{"id": "20261109T104001Z_zpxd2q", "text": "Open File Shredder.", "kind": "launch_app", "start_s": 0.77, "end_s": 1.79, "duration_s": 2.1}
+{"id": "20261109T104047Z_lyytte", "text": "Go to the next error.", "kind": "kate_vscode_editing", "start_s": 0.71, "end_s": 1.76, "duration_s": 2.06}
+{"id": "20261109T104050Z_wjabjx", "text": "Turn on the out of office.", "kind": "gmail", "start_s": 0.78, "end_s": 2.09, "duration_s": 2.3}
+{"id": "20261109T104054Z_9crtaa", "text": "Go to the matching bracket.", "kind": "kate_vscode_editing", "start_s": 0.75, "end_s": 1.91, "duration_s": 2.2}
+{"id": "20261109T104145Z_sypa38", "text": "Open the extensions panel.", "kind": "kate_vscode_editing", "start_s": 0.68, "end_s": 1.86, "duration_s": 2.19}
+{"id": "20261109T104204Z_d3oq92", "text": "Tile this to the right half.", "kind": "window", "start_s": 0.74, "end_s": 1.81, "duration_s": 2.09}
+{"id": "20261109T104446Z_nwcv81", "text": "Search for messages with attachments.", "kind": "gmail", "start_s": 0.74, "end_s": 2.49, "duration_s": 2.77}
+{"id": "20261109T104459Z_0qwkdh", "text": "Empty the bin.", "kind": "gmail", "start_s": 0.7, "end_s": 1.37, "duration_s": 1.7}
+{"id": "20261109T104641Z_bf5yig", "text": "Close this app right now.", "kind": "window", "start_s": 0.73, "end_s": 1.94, "duration_s": 2.24}
+{"id": "20261109T104706Z_hra5o3", "text": "Press enter to confirm.", "kind": "press_keys", "start_s": 1.05, "end_s": 2.4, "duration_s": 2.7}
+{"id": "20261109T104723Z_hk57jj", "text": "Delete this thread.", "kind": "gmail", "start_s": 0.8, "end_s": 1.56, "duration_s": 1.88}
+{"id": "20261109T104822Z_pu1a3d", "text": "Convert the indentation to tabs.", "kind": "kate_vscode_editing", "start_s": 0.86, "end_s": 2.63, "duration_s": 2.92}
+{"id": "20261109T104843Z_z3stke", "text": "Minimize everything.", "kind": "window", "start_s": 0.59, "end_s": 1.53, "duration_s": 1.82}
+{"id": "20261109T104850Z_3r8oq0", "text": "Browse to Reddit.", "kind": "open_url", "start_s": 0.88, "end_s": 1.89, "duration_s": 2.07}
+{"id": "20261109T104855Z_7faiy7", "text": "Open Feedly.", "kind": "launch_app", "start_s": 0.88, "end_s": 1.77, "duration_s": 2.11}
+{"id": "20261109T104931Z_s6plr7", "text": "Fold the comments.", "kind": "kate_vscode_editing", "start_s": 1.0, "end_s": 1.71, "duration_s": 2.0}
+{"id": "20261109T104954Z_jld1wh", "text": "Select this line.", "kind": "kate_vscode_editing", "start_s": 0.91, "end_s": 1.66, "duration_s": 1.95}
+{"id": "20261109T104958Z_0meujm", "text": "Reload the window.", "kind": "kate_vscode_editing", "start_s": 0.7, "end_s": 1.44, "duration_s": 1.76}
+{"id": "20261109T105017Z_jvpake", "text": "Show me the latest headlines on BBC News.", "kind": "open_url", "start_s": 0.9, "end_s": 2.81, "duration_s": 3.06}
+{"id": "20261109T105458Z_we52bc", "text": "Find out what the weather is like in Jerusalem right now.", "kind": "web_search", "start_s": 0.86, "end_s": 3.05, "duration_s": 3.31}
+{"id": "20261109T105506Z_0egsrp", "text": "Snooze this.", "kind": "gmail", "start_s": 0.66, "end_s": 1.59, "duration_s": 1.9}
+{"id": "20261109T105516Z_jugfa5", "text": "Turn on reduced motion.", "kind": "accessibility_mouse", "start_s": 0.82, "end_s": 1.93, "duration_s": 2.28}
+{"id": "20261109T105619Z_brnwoi", "text": "Close my calendar.", "kind": "open_url", "start_s": 0.82, "end_s": 1.83, "duration_s": 2.06}
+{"id": "20261109T105801Z_njaw1b", "text": "Switch to desktop 6.", "kind": "window", "start_s": 0.82, "end_s": 1.97, "duration_s": 2.27}
+{"id": "20261109T105838Z_mcwg2k", "text": "Show me the overview.", "kind": "window", "start_s": 0.8, "end_s": 1.65, "duration_s": 1.94}
+{"id": "20261109T105856Z_syrt9j", "text": "Move this window to desktop 1.", "kind": "window", "start_s": 0.89, "end_s": 2.5, "duration_s": 2.77}
+{"id": "20261109T105858Z_ydqbh6", "text": "Can you open my Calendar?", "kind": "open_url", "start_s": 0.79, "end_s": 1.75, "duration_s": 2.11}
+{"id": "20261109T105928Z_ttu9ur", "text": "Stick this window to the top.", "kind": "window", "start_s": 1.04, "end_s": 2.2, "duration_s": 2.47}
+{"id": "20261109T105935Z_1xt4bj", "text": "Pull up Wolt.", "kind": "open_url", "start_s": 0.88, "end_s": 1.63, "duration_s": 1.9}
+{"id": "20261109T110026Z_bnebyh", "text": "Check the latest tech news for me.", "kind": "web_search", "start_s": 0.88, "end_s": 2.07, "duration_s": 2.39}
+{"id": "20261109T110031Z_s4023i", "text": "Um, tab, close it.", "kind": "browser", "start_s": 0.84, "end_s": 1.8, "duration_s": 2.11}
+{"id": "20261109T110120Z_walfzw", "text": "Open tab number 2.", "kind": "browser", "start_s": 1.16, "end_s": 2.16, "duration_s": 2.47}
+{"id": "20261109T110124Z_zti7nm", "text": "Open the live news.", "kind": "launch_app", "start_s": 0.65, "end_s": 1.55, "duration_s": 1.83}
+{"id": "20261109T110242Z_iwxd4e", "text": "Can you reset the zoom to 100%?", "kind": "browser", "start_s": 0.91, "end_s": 2.45, "duration_s": 2.73}
+{"id": "20261109T110250Z_ri6qvm", "text": "Show the promotions tab.", "kind": "gmail", "start_s": 1.16, "end_s": 2.22, "duration_s": 2.5}
+{"id": "20261109T110255Z_48wvgm", "text": "Turn off format on save.", "kind": "kate_vscode_editing", "start_s": 0.71, "end_s": 1.82, "duration_s": 2.17}
+{"id": "20261109T110300Z_72l7hm", "text": "Um, snap this to the left.", "kind": "window", "start_s": 0.0, "end_s": 2.56, "duration_s": 2.84}
+{"id": "20261109T110532Z_bnqxi6", "text": "Um, find the distance between Tel Aviv and Jerusalem.", "kind": "web_search", "start_s": 1.09, "end_s": 3.2, "duration_s": 3.49}
+{"id": "20261109T110551Z_2up2de", "text": "Show this label.", "kind": "gmail", "start_s": 0.96, "end_s": 1.72, "duration_s": 2.05}
+{"id": "20261109T110641Z_m1dvtn", "text": "Archive this.", "kind": "gmail", "start_s": 0.92, "end_s": 1.59, "duration_s": 1.87}
+{"id": "20261109T110657Z_fuoxjq", "text": "Ezra, in OBS, start recording.", "kind": "press_keys", "start_s": 0.98, "end_s": 2.6, "duration_s": 2.92}
+{"id": "20261109T110727Z_x0e7lt", "text": "Show the sidebar.", "kind": "kate_vscode_editing", "start_s": 0.79, "end_s": 1.57, "duration_s": 1.85}
+{"id": "20261109T110729Z_fts3tt", "text": "Show me Google Maps.", "kind": "open_url", "start_s": 0.75, "end_s": 1.71, "duration_s": 2.0}
+{"id": "20261109T110805Z_q0c1ud", "text": "Take me to Shufersal.", "kind": "open_url", "start_s": 0.82, "end_s": 1.82, "duration_s": 2.13}
+{"id": "20261109T110838Z_cozw7b", "text": "Remove the star.", "kind": "gmail", "start_s": 0.8, "end_s": 1.64, "duration_s": 1.93}
+{"id": "20261109T110922Z_afs6a1", "text": "Unfold this.", "kind": "kate_vscode_editing", "start_s": 1.0, "end_s": 1.61, "duration_s": 1.9}
+{"id": "20261109T111027Z_hl9sld", "text": "Go back to the inbox.", "kind": "gmail", "start_s": 0.75, "end_s": 1.71, "duration_s": 1.99}
+{"id": "20261109T111039Z_avrdhw", "text": "Switch to the next window.", "kind": "window", "start_s": 0.59, "end_s": 1.49, "duration_s": 1.79}
+{"id": "20261109T111111Z_ln0fah", "text": "Go to Ynet in Chrome.", "kind": "open_url", "start_s": 0.77, "end_s": 1.77, "duration_s": 2.04}
+{"id": "20261109T111145Z_fy7j19", "text": "Right, open history.", "kind": "browser", "start_s": 0.66, "end_s": 1.69, "duration_s": 1.95}
+{"id": "20261109T111212Z_gzp99l", "text": "Open this file in Kate.", "kind": "kate_vscode_editing", "start_s": 0.74, "end_s": 1.89, "duration_s": 2.22}
+{"id": "20261109T111308Z_42ggjl", "text": "Can you open a new browser window?", "kind": "browser", "start_s": 0.92, "end_s": 2.27, "duration_s": 2.56}
+{"id": "20261109T111602Z_knjxst", "text": "Select all matches.", "kind": "kate_vscode_editing", "start_s": 0.59, "end_s": 1.5, "duration_s": 1.79}
+{"id": "20261109T111607Z_j3zzku", "text": "Set the tab size to 4.", "kind": "kate_vscode_editing", "start_s": 0.83, "end_s": 1.97, "duration_s": 2.29}
+{"id": "20261109T111611Z_6iy9zv", "text": "Turn on word wrap.", "kind": "kate_vscode_editing", "start_s": 0.55, "end_s": 1.36, "duration_s": 1.66}
+{"id": "20261109T111614Z_mei6sn", "text": "Could you search YouTube for Audacity noise reduction?", "kind": "web_search", "start_s": 0.67, "end_s": 2.83, "duration_s": 3.11}
+{"id": "20261109T111633Z_55be2w", "text": "Toggle the comment.", "kind": "kate_vscode_editing", "start_s": 0.82, "end_s": 1.69, "duration_s": 1.87}
+{"id": "20261109T111651Z_15qxbn", "text": "Ezra, show my starred messages.", "kind": "gmail", "start_s": 1.13, "end_s": 2.53, "duration_s": 2.82}
+{"id": "20261109T111918Z_r8dpto", "text": "Go to declaration.", "kind": "kate_vscode_editing", "start_s": 0.75, "end_s": 1.72, "duration_s": 2.0}
+{"id": "20261109T111933Z_gumx7p", "text": "Google the top 5 tourist attractions in Jerusalem.", "kind": "web_search", "start_s": 0.68, "end_s": 2.84, "duration_s": 3.17}
+{"id": "20261109T111947Z_lyih8b", "text": "Undo send.", "kind": "gmail", "start_s": 0.84, "end_s": 1.42, "duration_s": 1.69}
+{"id": "20261109T112005Z_jop96p", "text": "Move this window to desktop 2.", "kind": "window", "start_s": 0.79, "end_s": 2.23, "duration_s": 2.53}
+{"id": "20261109T112046Z_6xxjv0", "text": "Hide it.", "kind": "window", "start_s": 0.98, "end_s": 1.51, "duration_s": 1.82}
+{"id": "20261109T112050Z_0v4awn", "text": "Open Google Maps.", "kind": "open_url", "start_s": 0.67, "end_s": 1.53, "duration_s": 1.82}
+{"id": "20261109T112056Z_ngmxv3", "text": "Unindent this.", "kind": "kate_vscode_editing", "start_s": 0.92, "end_s": 1.7, "duration_s": 1.97}
+{"id": "20261109T112246Z_7whl3m", "text": "Show the primary tab.", "kind": "gmail", "start_s": 0.76, "end_s": 1.76, "duration_s": 2.08}
+{"id": "20261109T112350Z_kdmepr", "text": "Can you search for KDE Connect setup?", "kind": "web_search", "start_s": 1.14, "end_s": 2.53, "duration_s": 2.95}
+{"id": "20261109T112408Z_p3huxs", "text": "Peek the definition.", "kind": "kate_vscode_editing", "start_s": 0.93, "end_s": 1.63, "duration_s": 1.92}
+{"id": "20261110T100850Z_g7eaqq", "text": "Show numbers on screen.", "kind": "on_screen", "start_s": 0.95, "end_s": 2.02, "duration_s": 2.33}
+{"id": "20261110T101136Z_1129fs", "text": "Hey Ezra, indent this.", "kind": "kate_vscode_editing", "start_s": 1.1, "end_s": 2.29, "duration_s": 3.0}
+{"id": "20261110T101154Z_86vncm", "text": "Open Gear Lever.", "kind": "launch_app", "start_s": 1.22, "end_s": 2.06, "duration_s": 2.65}
+{"id": "20261110T101326Z_9x2vkq", "text": "Turn on regex search.", "kind": "kate_vscode_editing", "start_s": 0.97, "end_s": 2.06, "duration_s": 2.36}
+{"id": "20261110T101604Z_mmquzs", "text": "Clear everything and show the desktop.", "kind": "window", "start_s": 0.56, "end_s": 2.14, "duration_s": 2.34}
+{"id": "20261110T101617Z_ahcqgx", "text": "Open the settings JSON.", "kind": "kate_vscode_editing", "start_s": 0.94, "end_s": 1.99, "duration_s": 2.27}
+{"id": "20261110T101642Z_rhnqwb", "text": "Close this program with Alt F4.", "kind": "press_keys", "start_s": 1.0, "end_s": 2.66, "duration_s": 2.94}
+{"id": "20261110T101815Z_l5yri7", "text": "Right, let us open GitHub.", "kind": "open_url", "start_s": 0.91, "end_s": 2.06, "duration_s": 2.38}
+{"id": "20261110T101855Z_jmwqev", "text": "Go to references.", "kind": "kate_vscode_editing", "start_s": 0.67, "end_s": 1.63, "duration_s": 1.9}
+{"id": "20261110T101917Z_5gps3k", "text": "Computer, go to the Haaretz homepage.", "kind": "open_url", "start_s": 0.81, "end_s": 2.61, "duration_s": 2.92}
+{"id": "20261110T103116Z_nemvkm", "text": "Open WhatsApp Web.", "kind": "open_url", "start_s": 0.76, "end_s": 1.65, "duration_s": 1.97}
+{"id": "20261110T103132Z_n4mxn5", "text": "Close the terminal panel.", "kind": "kate_vscode_editing", "start_s": 0.92, "end_s": 2.05, "duration_s": 2.32}
+{"id": "20261110T103157Z_v96mml", "text": "Restore this from the bin.", "kind": "gmail", "start_s": 0.77, "end_s": 1.78, "duration_s": 1.91}
+{"id": "20261110T104903Z_h82et8", "text": "Split the editor down.", "kind": "kate_vscode_editing", "start_s": 0.98, "end_s": 2.07, "duration_s": 2.36}
+{"id": "20261110T104905Z_294y28", "text": "Dismiss this.", "kind": "on_screen", "start_s": 1.03, "end_s": 1.73, "duration_s": 2.01}
+{"id": "20261110T104916Z_ktotey", "text": "Block this sender.", "kind": "gmail", "start_s": 0.8, "end_s": 1.58, "duration_s": 1.91}
+{"id": "20261110T104922Z_es4rny", "text": "Remove the filter.", "kind": "gmail", "start_s": 0.99, "end_s": 1.77, "duration_s": 2.22}
+{"id": "20261110T105151Z_bf98tk", "text": "Um, move this window to desktop 3.", "kind": "window", "start_s": 0.86, "end_s": 2.95, "duration_s": 3.26}
+{"id": "20261110T105155Z_rz82tw", "text": "Rename this symbol.", "kind": "kate_vscode_editing", "start_s": 0.8, "end_s": 1.56, "duration_s": 1.82}
+{"id": "20261110T105327Z_uf5ui3", "text": "Snap this window to the left side.", "kind": "window", "start_s": 0.96, "end_s": 2.25, "duration_s": 2.53}
+{"id": "20261110T105329Z_fbuquk", "text": "Step into.", "kind": "kate_vscode_editing", "start_s": 0.78, "end_s": 1.33, "duration_s": 1.73}
+{"id": "20261110T105415Z_d5vhhs", "text": "Ezra, shut Okular.", "kind": "close_app", "start_s": 0.86, "end_s": 2.0, "duration_s": 2.35}
+{"id": "20261110T105445Z_k52sx2", "text": "Go to definition.", "kind": "kate_vscode_editing", "start_s": 0.74, "end_s": 1.62, "duration_s": 2.04}
+{"id": "20261110T105501Z_go4wkv", "text": "Change the language mode.", "kind": "kate_vscode_editing", "start_s": 0.89, "end_s": 1.88, "duration_s": 2.17}
+{"id": "20261110T105531Z_ewmg7a", "text": "Format the selection.", "kind": "kate_vscode_editing", "start_s": 0.81, "end_s": 1.58, "duration_s": 2.03}
+{"id": "20261110T111044Z_p33uss", "text": "Hey Ezra, open Google Drive.", "kind": "open_url", "start_s": 0.46, "end_s": 1.72, "duration_s": 2.02}
+{"id": "20261110T111048Z_7ne6xo", "text": "Accept.", "kind": "press_keys", "start_s": 0.58, "end_s": 1.05, "duration_s": 1.71}
+{"id": "20261110T111151Z_6dhcx8", "text": "Open the drafts.", "kind": "gmail", "start_s": 0.97, "end_s": 1.61, "duration_s": 1.82}
+{"id": "20261110T111203Z_xedcd3", "text": "Open the file explorer.", "kind": "kate_vscode_editing", "start_s": 0.87, "end_s": 1.83, "duration_s": 2.03}
+{"id": "20261110T111402Z_s370dm", "text": "Right, let me check my Gmail.", "kind": "open_url", "start_s": 0.79, "end_s": 1.96, "duration_s": 2.25}
+{"id": "20261110T111434Z_a7raui", "text": "Open my latest blog post.", "kind": "websites_blogs", "start_s": 0.77, "end_s": 1.93, "duration_s": 2.42}
+{"id": "20261110T111618Z_qjgycp", "text": "Computer, map this route on Google Maps.", "kind": "open_url", "start_s": 0.84, "end_s": 2.64, "duration_s": 3.04}
+{"id": "20261110T111636Z_267lbx", "text": "Open the terminal panel.", "kind": "kate_vscode_editing", "start_s": 1.03, "end_s": 2.09, "duration_s": 2.35}
+{"id": "20261110T111905Z_am2p3s", "text": "Find some good restaurants in Tel Aviv.", "kind": "web_search", "start_s": 0.81, "end_s": 2.18, "duration_s": 2.52}
+{"id": "20261110T111908Z_0u5uop", "text": "Hey Ezra, maximize the window.", "kind": "on_screen", "start_s": 0.8, "end_s": 2.18, "duration_s": 2.47}
+{"id": "20261110T111921Z_x2d5k1", "text": "Look up how to use the grep command.", "kind": "web_search", "start_s": 0.87, "end_s": 2.34, "duration_s": 2.6}
+{"id": "20261110T111926Z_x3mw6p", "text": "Create a label.", "kind": "gmail", "start_s": 0.79, "end_s": 1.58, "duration_s": 1.86}
+{"id": "20261110T111933Z_xxgy0y", "text": "Replace all.", "kind": "kate_vscode_editing", "start_s": 0.88, "end_s": 1.61, "duration_s": 1.94}
+{"id": "20261110T111948Z_mzi1m2", "text": "Right, reopen the tab I just closed.", "kind": "browser", "start_s": 0.93, "end_s": 2.5, "duration_s": 2.77}
+{"id": "20261110T112319Z_8hd3gh", "text": "Could you tile this to the top?", "kind": "window", "start_s": 0.77, "end_s": 1.8, "duration_s": 2.11}
+{"id": "20261110T112346Z_qjzoo9", "text": "Archive this thread.", "kind": "gmail", "start_s": 0.6, "end_s": 1.41, "duration_s": 1.72}
+{"id": "20261110T115637Z_u50blf", "text": "Rename this variable.", "kind": "kate_vscode_editing", "start_s": 0.79, "end_s": 1.63, "duration_s": 2.0}
+{"id": "20261110T115645Z_9hjd12", "text": "Um, could you take me to the BBC News site?", "kind": "open_url", "start_s": 1.24, "end_s": 3.12, "duration_s": 3.4}
+{"id": "20261110T115733Z_sweyp0", "text": "Find and replace in this file.", "kind": "kate_vscode_editing", "start_s": 0.79, "end_s": 2.21, "duration_s": 2.53}
+{"id": "20261110T115747Z_27uoif", "text": "Set the syntax to Markdown.", "kind": "kate_vscode_editing", "start_s": 0.92, "end_s": 2.13, "duration_s": 2.46}
+{"id": "20261110T115752Z_3h105t", "text": "Search for 10% of 500.", "kind": "web_search", "start_s": 0.79, "end_s": 2.4, "duration_s": 2.74}
+{"id": "20261110T115815Z_q9dp4c", "text": "Find and replace.", "kind": "kate_vscode_editing", "start_s": 0.81, "end_s": 1.43, "duration_s": 1.79}
+{"id": "20261110T115819Z_wdjync", "text": "Show me the desktop.", "kind": "window", "start_s": 0.73, "end_s": 1.45, "duration_s": 1.55}
+{"id": "20261110T115832Z_jv4s1p", "text": "Hey Ezra, find all references.", "kind": "kate_vscode_editing", "start_s": 1.07, "end_s": 2.42, "duration_s": 2.74}
+{"id": "20261110T115914Z_7xp6ol", "text": "Render the video.", "kind": "press_keys", "start_s": 0.64, "end_s": 1.33, "duration_s": 1.63}
+{"id": "20261110T115933Z_0cr1zl", "text": "Hey, minimize the current window.", "kind": "window", "start_s": 0.95, "end_s": 2.08, "duration_s": 2.37}
+{"id": "20261110T120714Z_yixkun", "text": "List my labels.", "kind": "gmail", "start_s": 0.56, "end_s": 1.4, "duration_s": 1.57}
+{"id": "20261110T120724Z_9vdcw8", "text": "Move this to desktop 4.", "kind": "window", "start_s": 0.86, "end_s": 2.05, "duration_s": 2.18}
+{"id": "20261110T120737Z_emoxwo", "text": "Put this window on desktop 3.", "kind": "window", "start_s": 0.88, "end_s": 2.12, "duration_s": 2.27}
+{"id": "20261110T120800Z_e4bzgo", "text": "Open Cloudflare.", "kind": "open_url", "start_s": 0.72, "end_s": 1.59, "duration_s": 1.74}
+{"id": "20261110T120815Z_hg2ce5", "text": "Remove this draft from the bin.", "kind": "gmail", "start_s": 0.68, "end_s": 1.81, "duration_s": 1.87}
+{"id": "20261110T120938Z_rigg0d", "text": "Convert the indentation to spaces.", "kind": "kate_vscode_editing", "start_s": 1.19, "end_s": 2.91, "duration_s": 3.01}
+{"id": "20261110T121102Z_zrxkrq", "text": "Click the first result.", "kind": "browser_context", "start_s": 0.87, "end_s": 1.76, "duration_s": 1.89}
+{"id": "20261110T121414Z_6hvdbg", "text": "Restore from trash.", "kind": "gmail", "start_s": 1.1, "end_s": 2.13, "duration_s": 2.22}
+{"id": "20261110T121621Z_f24iw9", "text": "Open Okular and open the last PDF.", "kind": "launch_app", "start_s": 0.03, "end_s": 2.43, "duration_s": 2.59}
+{"id": "20261110T121625Z_umd9nm", "text": "Open System Settings and go to the display settings.", "kind": "launch_app", "start_s": 0.0, "end_s": 3.02, "duration_s": 3.14}
+{"id": "20261110T121632Z_7tia5a", "text": "Search for the current price of Bitcoin.", "kind": "web_search", "start_s": 0.0, "end_s": 2.3, "duration_s": 2.44}
+{"id": "20261110T121713Z_oyhcdn", "text": "Find the nearest museums in Tel Aviv.", "kind": "web_search", "start_s": 0.04, "end_s": 2.11, "duration_s": 2.25}
+{"id": "20261110T121717Z_r7fwl3", "text": "Open Android File Transfer.", "kind": "launch_app", "start_s": 0.32, "end_s": 2.16, "duration_s": 2.25}
+{"id": "20261110T121721Z_odmfgw", "text": "Open Gephi.", "kind": "launch_app", "start_s": 0.0, "end_s": 1.38, "duration_s": 1.49}
+{"id": "20261110T121750Z_99z5ob", "text": "Hey, look up the weather forecast for tomorrow.", "kind": "web_search", "start_s": 0.0, "end_s": 2.73, "duration_s": 2.86}
+{"id": "20261110T132310Z_mftq8d", "text": "Insert my tz.", "kind": "text_insertion", "start_s": 0.84, "end_s": 1.68, "duration_s": 1.82}
+{"id": "20261110T132312Z_t3u5fr", "text": "Insert my bank branch number.", "kind": "text_insertion", "start_s": 0.56, "end_s": 1.9, "duration_s": 2.05}
+{"id": "20261110T132315Z_42aqaa", "text": "Insert my business number for invoices.", "kind": "text_insertion", "start_s": 0.66, "end_s": 2.42, "duration_s": 2.58}
+{"id": "20261110T132317Z_9a3jyq", "text": "Insert my work email.", "kind": "text_insertion", "start_s": 0.66, "end_s": 1.51, "duration_s": 1.66}
+{"id": "20261110T132319Z_ahee4q", "text": "Insert Ezra's date of birth.", "kind": "text_insertion", "start_s": 0.72, "end_s": 1.97, "duration_s": 2.07}
+{"id": "20261110T132322Z_9ava5u", "text": "Insert my business signature.", "kind": "text_insertion", "start_s": 0.68, "end_s": 1.87, "duration_s": 2.01}
+{"id": "20261110T132324Z_n1lt35", "text": "Insert my teudat zehut number.", "kind": "text_insertion", "start_s": 0.62, "end_s": 2.1, "duration_s": 2.24}
+{"id": "20261110T132326Z_ged58t", "text": "Insert my mobile number.", "kind": "text_insertion", "start_s": 0.56, "end_s": 1.59, "duration_s": 1.74}
+{"id": "20261110T132329Z_wbfq2b", "text": "Insert my GPG key ID.", "kind": "text_insertion", "start_s": 0.68, "end_s": 2.26, "duration_s": 2.4}
+{"id": "20261110T132331Z_wi5o2n", "text": "Insert the time.", "kind": "text_insertion", "start_s": 0.74, "end_s": 1.5, "duration_s": 1.62}
+{"id": "20261110T132333Z_7bfsch", "text": "Insert Ezra's full name.", "kind": "text_insertion", "start_s": 0.87, "end_s": 1.96, "duration_s": 2.1}
+{"id": "20261110T132335Z_imfzsa", "text": "Insert my frequent flyer number.", "kind": "text_insertion", "start_s": 0.6, "end_s": 1.87, "duration_s": 2.02}
+{"id": "20261110T132337Z_9sjwcw", "text": "Insert my home address.", "kind": "text_insertion", "start_s": 0.67, "end_s": 1.63, "duration_s": 1.71}
+{"id": "20261110T132339Z_tviveo", "text": "Insert my postcode.", "kind": "text_insertion", "start_s": 0.73, "end_s": 1.57, "duration_s": 1.71}
+{"id": "20261110T132514Z_uoosim", "text": "Insert the shared email.", "kind": "text_insertion", "start_s": 0.85, "end_s": 1.81, "duration_s": 2.03}
+{"id": "20261110T132524Z_k8q80f", "text": "Insert my name as it appears on my passport.", "kind": "text_insertion", "start_s": 0.97, "end_s": 2.85, "duration_s": 3.01}
+{"id": "20261110T132526Z_76vlnh", "text": "Insert my Hugging Face link.", "kind": "text_insertion", "start_s": 0.57, "end_s": 1.59, "duration_s": 1.68}
+{"id": "20261110T132528Z_hv83lw", "text": "Insert my IBAN.", "kind": "text_insertion", "start_s": 0.64, "end_s": 1.5, "duration_s": 1.64}
+{"id": "20261110T132530Z_iew2cb", "text": "Insert my business email.", "kind": "text_insertion", "start_s": 0.55, "end_s": 1.5, "duration_s": 1.66}
+{"id": "20261110T132531Z_sgbqv7", "text": "Type my business email.", "kind": "text_insertion", "start_s": 0.56, "end_s": 1.45, "duration_s": 1.53}
+{"id": "20261110T132533Z_id7aax", "text": "Fill in my business details.", "kind": "text_insertion", "start_s": 0.71, "end_s": 1.78, "duration_s": 1.93}
+{"id": "20261110T132535Z_xrto0y", "text": "Fill in my details.", "kind": "text_insertion", "start_s": 0.52, "end_s": 1.24, "duration_s": 1.44}
+{"id": "20261110T132537Z_eqbax9", "text": "Insert my SSH public key.", "kind": "text_insertion", "start_s": 0.5, "end_s": 2.06, "duration_s": 2.21}
+{"id": "20261110T132540Z_c4z3cl", "text": "Insert my Israeli passport number.", "kind": "text_insertion", "start_s": 0.64, "end_s": 2.14, "duration_s": 2.21}
+{"id": "20261110T132542Z_1tgsd3", "text": "Insert my email signature.", "kind": "text_insertion", "start_s": 0.68, "end_s": 1.88, "duration_s": 1.92}
+{"id": "20261110T132544Z_ocom21", "text": "Insert my full name.", "kind": "text_insertion", "start_s": 0.67, "end_s": 1.52, "duration_s": 1.64}
+{"id": "20261110T132546Z_klwdpv", "text": "Insert my car registration.", "kind": "text_insertion", "start_s": 0.65, "end_s": 1.96, "duration_s": 2.11}
+{"id": "20261110T132548Z_79uwkv", "text": "Insert my short bio.", "kind": "text_insertion", "start_s": 0.56, "end_s": 1.56, "duration_s": 1.7}
+{"id": "20261110T132550Z_yngzns", "text": "Insert my teudat zehut.", "kind": "text_insertion", "start_s": 0.49, "end_s": 1.62, "duration_s": 1.77}
+{"id": "20261110T132552Z_okxoq2", "text": "Fill in the form with my details.", "kind": "text_insertion", "start_s": 0.63, "end_s": 1.75, "duration_s": 1.88}
+{"id": "20261110T132554Z_2zqbk4", "text": "Fill in my address.", "kind": "text_insertion", "start_s": 0.49, "end_s": 1.36, "duration_s": 1.54}
+{"id": "20261110T132557Z_624nea", "text": "Type my teudat zehut.", "kind": "text_insertion", "start_s": 1.82, "end_s": 2.79, "duration_s": 2.93}
+{"id": "20261110T132559Z_qpn6bu", "text": "Insert the template.", "kind": "text_insertion", "start_s": 0.56, "end_s": 1.43, "duration_s": 1.58}
+{"id": "20261110T132601Z_yubb26", "text": "Insert my kupat cholim number.", "kind": "text_insertion", "start_s": 0.53, "end_s": 1.85, "duration_s": 2.0}
+{"id": "20261110T132603Z_hv998f", "text": "Insert my Irish passport number.", "kind": "text_insertion", "start_s": 0.49, "end_s": 1.87, "duration_s": 2.02}
+{"id": "20261110T132606Z_pba4hk", "text": "Insert my bituach leumi number.", "kind": "text_insertion", "start_s": 0.61, "end_s": 1.98, "duration_s": 2.14}
+{"id": "20261110T132608Z_dt7gok", "text": "Insert Hannah's phone number.", "kind": "text_insertion", "start_s": 0.67, "end_s": 1.78, "duration_s": 1.94}
+{"id": "20261110T132610Z_3ooepm", "text": "Put my email in this field.", "kind": "text_insertion", "start_s": 0.75, "end_s": 1.72, "duration_s": 1.88}
+{"id": "20261110T132612Z_ndf8z8", "text": "Insert Ezra's teudat zehut.", "kind": "text_insertion", "start_s": 0.97, "end_s": 2.18, "duration_s": 2.28}
+{"id": "20261110T132614Z_dzz1v5", "text": "Insert my email.", "kind": "text_insertion", "start_s": 0.93, "end_s": 1.66, "duration_s": 1.81}
+{"id": "20261110T132616Z_mfri2t", "text": "Type my email.", "kind": "text_insertion", "start_s": 0.54, "end_s": 1.17, "duration_s": 1.35}
+{"id": "20261110T132618Z_n6m8ry", "text": "Insert my website.", "kind": "text_insertion", "start_s": 1.1, "end_s": 2.15, "duration_s": 2.33}
+{"id": "20261110T132621Z_r7qg5o", "text": "Put my teudat zehut in this field.", "kind": "text_insertion", "start_s": 0.53, "end_s": 1.89, "duration_s": 2.05}
+{"id": "20261110T132623Z_ksfokz", "text": "Insert Hannah's teudat zehut.", "kind": "text_insertion", "start_s": 0.54, "end_s": 1.92, "duration_s": 2.01}
+{"id": "20261110T132653Z_qcv00p", "text": "Insert my business address.", "kind": "text_insertion", "start_s": 0.32, "end_s": 1.51, "duration_s": 1.54}
+{"id": "20261110T132654Z_scfqnh", "text": "Insert my passport number.", "kind": "text_insertion", "start_s": 0.39, "end_s": 1.45, "duration_s": 1.6}
+{"id": "20261110T132656Z_4eg6o5", "text": "Insert my name in Hebrew.", "kind": "text_insertion", "start_s": 0.44, "end_s": 1.34, "duration_s": 1.48}
+{"id": "20261110T132658Z_3ut1f3", "text": "Type Ezra's teudat zehut.", "kind": "text_insertion", "start_s": 0.69, "end_s": 1.9, "duration_s": 2.12}
+{"id": "20261110T132700Z_edcuwl", "text": "Insert the server's address.", "kind": "text_insertion", "start_s": 0.66, "end_s": 1.87, "duration_s": 1.88}
+{"id": "20261110T132702Z_qa9ziw", "text": "Insert my booking link.", "kind": "text_insertion", "start_s": 0.53, "end_s": 1.41, "duration_s": 1.44}
+{"id": "20261110T132704Z_c4o1i1", "text": "Insert my calendar link.", "kind": "text_insertion", "start_s": 0.52, "end_s": 1.46, "duration_s": 1.62}
+{"id": "20261110T132706Z_aig6rc", "text": "Insert my health fund member number.", "kind": "text_insertion", "start_s": 0.57, "end_s": 1.91, "duration_s": 2.05}
+{"id": "20261110T132707Z_edxznd", "text": "Insert my email address.", "kind": "text_insertion", "start_s": 0.5, "end_s": 1.5, "duration_s": 1.52}
+{"id": "20261110T132710Z_3ssd6u", "text": "Insert Hannah's passport number.", "kind": "text_insertion", "start_s": 0.61, "end_s": 1.84, "duration_s": 1.99}
+{"id": "20261110T132711Z_5etcdn", "text": "Insert my GitHub link.", "kind": "text_insertion", "start_s": 0.52, "end_s": 1.45, "duration_s": 1.6}
+{"id": "20261110T132714Z_g5clf6", "text": "Insert my driving licence number.", "kind": "text_insertion", "start_s": 0.55, "end_s": 1.98, "duration_s": 2.1}
+{"id": "20261110T132716Z_et9sgn", "text": "Insert my bank account number.", "kind": "text_insertion", "start_s": 0.67, "end_s": 1.81, "duration_s": 1.96}
+{"id": "20261110T132750Z_omuss0", "text": "Type my phone number.", "kind": "text_insertion", "start_s": 0.85, "end_s": 1.62, "duration_s": 1.79}
+{"id": "20261110T132753Z_6kkabx", "text": "Insert today's date in ISO format.", "kind": "text_insertion", "start_s": 0.8, "end_s": 2.54, "duration_s": 2.67}
+{"id": "20261110T132755Z_ddaua0", "text": "Insert the Wi-Fi password.", "kind": "text_insertion", "start_s": 0.58, "end_s": 1.74, "duration_s": 1.88}
+{"id": "20261110T132757Z_n1a2pe", "text": "Insert the standard reply.", "kind": "text_insertion", "start_s": 0.7, "end_s": 1.75, "duration_s": 1.85}
+{"id": "20261110T132800Z_awf6xf", "text": "Insert my passport expiry date.", "kind": "text_insertion", "start_s": 0.62, "end_s": 2.25, "duration_s": 2.39}
+{"id": "20261110T132802Z_dskwz5", "text": "Insert my mikud.", "kind": "text_insertion", "start_s": 0.75, "end_s": 2.04, "duration_s": 2.12}
+{"id": "20261110T132804Z_0rj83z", "text": "Put Ezra's tz in this field.", "kind": "text_insertion", "start_s": 0.35, "end_s": 1.67, "duration_s": 1.83}
+{"id": "20261110T132806Z_8tf9p7", "text": "Paste my address.", "kind": "text_insertion", "start_s": 0.59, "end_s": 1.44, "duration_s": 1.57}
+{"id": "20261110T132849Z_h3qv3p", "text": "Insert my address.", "kind": "text_insertion", "start_s": 0.67, "end_s": 1.64, "duration_s": 1.7}
+{"id": "20261110T132851Z_s3pc7n", "text": "Insert my out of office text.", "kind": "text_insertion", "start_s": 0.58, "end_s": 1.8, "duration_s": 1.91}
+{"id": "20261110T132854Z_z7dy52", "text": "Insert Ezra's passport number.", "kind": "text_insertion", "start_s": 0.74, "end_s": 2.1, "duration_s": 2.23}
+{"id": "20261110T132856Z_mktt4v", "text": "Type my passport number.", "kind": "text_insertion", "start_s": 0.62, "end_s": 1.61, "duration_s": 1.77}
+{"id": "20261110T132857Z_bbbuy0", "text": "Insert my LinkedIn link.", "kind": "text_insertion", "start_s": 0.61, "end_s": 1.57, "duration_s": 1.66}
+{"id": "20261110T132859Z_gxupmx", "text": "Insert my signature.", "kind": "text_insertion", "start_s": 0.69, "end_s": 1.57, "duration_s": 1.73}
+{"id": "20261110T132902Z_8ysw3q", "text": "Fill in the form with Ezra's details.", "kind": "text_insertion", "start_s": 0.73, "end_s": 2.2, "duration_s": 2.26}
+{"id": "20261110T132904Z_hq79wi", "text": "Insert the Hebrew date.", "kind": "text_insertion", "start_s": 0.64, "end_s": 1.64, "duration_s": 1.78}
+{"id": "20261110T132906Z_3lpc97", "text": "Put my phone number in this field.", "kind": "text_insertion", "start_s": 0.55, "end_s": 1.71, "duration_s": 1.84}
+{"id": "20261110T132908Z_8dy1me", "text": "Insert my date of birth.", "kind": "text_insertion", "start_s": 0.66, "end_s": 1.7, "duration_s": 1.82}
+{"id": "20261110T132909Z_rey9ww", "text": "Insert a placeholder.", "kind": "text_insertion", "start_s": 0.69, "end_s": 1.6, "duration_s": 1.74}
+{"id": "20261110T132912Z_uyugc6", "text": "Insert my account number for this company.", "kind": "text_insertion", "start_s": 0.61, "end_s": 2.16, "duration_s": 2.33}
+{"id": "20261110T132914Z_aonwnf", "text": "Insert Ezra's tz.", "kind": "text_insertion", "start_s": 0.68, "end_s": 1.72, "duration_s": 1.88}
+{"id": "20261110T132917Z_odk320", "text": "Insert my osek murshe number.", "kind": "text_insertion", "start_s": 0.56, "end_s": 1.97, "duration_s": 2.13}
+{"id": "20261110T132918Z_tbpeow", "text": "Insert the date.", "kind": "text_insertion", "start_s": 0.51, "end_s": 1.17, "duration_s": 1.3}
+{"id": "20261110T132920Z_3h2bj6", "text": "Insert my phone number.", "kind": "text_insertion", "start_s": 0.95, "end_s": 1.74, "duration_s": 1.89}
+{"id": "20261110T132922Z_cstlzt", "text": "Insert my VAT number.", "kind": "text_insertion", "start_s": 0.6, "end_s": 1.72, "duration_s": 1.86}
+{"id": "20261110T132924Z_t7057v", "text": "Paste my email.", "kind": "text_insertion", "start_s": 0.63, "end_s": 1.3, "duration_s": 1.47}
+{"id": "20261110T132926Z_k60k1r", "text": "Insert my personal email.", "kind": "text_insertion", "start_s": 0.47, "end_s": 1.65, "duration_s": 1.8}
+{"id": "20261110T132928Z_0jjeq1", "text": "Insert my business number.", "kind": "text_insertion", "start_s": 0.53, "end_s": 1.53, "duration_s": 1.7}
+{"id": "20261110T132930Z_r101ec", "text": "Insert my customer number.", "kind": "text_insertion", "start_s": 0.54, "end_s": 1.59, "duration_s": 1.73}
+{"id": "20261110T143912Z_jbw1wo", "text": "Label this as a bank email.", "kind": "gmail", "start_s": 0.98, "end_s": 2.41, "duration_s": 2.54}
+{"id": "20261110T143934Z_x5z43p", "text": "Label this as a newsletter.", "kind": "gmail", "start_s": 0.89, "end_s": 2.06, "duration_s": 2.18}
+{"id": "20261110T143937Z_1hsw2k", "text": "Label this Tax Authority.", "kind": "gmail", "start_s": 0.78, "end_s": 2.12, "duration_s": 2.25}
+{"id": "20261110T143939Z_h6qj1u", "text": "Label this Bills.", "kind": "gmail", "start_s": 0.78, "end_s": 1.9, "duration_s": 1.97}
+{"id": "20261110T143955Z_pkzl1m", "text": "Send a note to self.", "kind": "gmail", "start_s": 0.79, "end_s": 1.64, "duration_s": 1.74}
+{"id": "20261110T143957Z_pjtszm", "text": "Label this Ezra.", "kind": "gmail", "start_s": 0.69, "end_s": 1.6, "duration_s": 1.72}
+{"id": "20261110T143959Z_7vaog4", "text": "Label this as a missed call.", "kind": "gmail", "start_s": 0.71, "end_s": 1.9, "duration_s": 2.02}
+{"id": "20261110T144001Z_5yx1vj", "text": "Show my itineraries.", "kind": "gmail", "start_s": 0.66, "end_s": 1.65, "duration_s": 1.76}
+{"id": "20261110T144010Z_8hh7ys", "text": "Write an email to the accountant.", "kind": "gmail", "start_s": 0.71, "end_s": 1.86, "duration_s": 1.96}
+{"id": "20261110T144012Z_vphn8n", "text": "Read the newest email in Technical.", "kind": "gmail", "start_s": 0.75, "end_s": 2.13, "duration_s": 2.25}
+{"id": "20261110T144026Z_uogu7l", "text": "Read me the last note to self.", "kind": "gmail", "start_s": 0.78, "end_s": 1.99, "duration_s": 2.07}
+{"id": "20261110T144030Z_ptu90z", "text": "Label this as Medical.", "kind": "gmail", "start_s": 0.77, "end_s": 1.96, "duration_s": 2.1}
+{"id": "20261110T144036Z_cswtli", "text": "Label this as Financial.", "kind": "gmail", "start_s": 0.17, "end_s": 1.78, "duration_s": 1.91}
+{"id": "20261110T144045Z_otlqpo", "text": "Label this unsubscribe.", "kind": "gmail", "start_s": 0.66, "end_s": 1.77, "duration_s": 1.83}
+{"id": "20261110T144047Z_potccc", "text": "Label this water.", "kind": "gmail", "start_s": 0.09, "end_s": 1.6, "duration_s": 1.72}
+{"id": "20261110T144057Z_8qboll", "text": "Label this as a job prospect.", "kind": "gmail", "start_s": 0.78, "end_s": 2.24, "duration_s": 2.31}
+{"id": "20261110T144059Z_3nnhsi", "text": "Show my notes to self.", "kind": "gmail", "start_s": 1.04, "end_s": 1.97, "duration_s": 2.1}
+{"id": "20261110T144101Z_vncwl4", "text": "Show unanswered inbound.", "kind": "gmail", "start_s": 0.6, "end_s": 1.87, "duration_s": 1.92}
+{"id": "20261110T144106Z_apc4z2", "text": "Label this Professional.", "kind": "gmail", "start_s": 0.65, "end_s": 1.62, "duration_s": 1.73}
+{"id": "20261110T144109Z_bsa7zs", "text": "Reply from my business address.", "kind": "gmail", "start_s": 0.81, "end_s": 2.12, "duration_s": 2.16}
+{"id": "20261110T144113Z_8jr1bk", "text": "Label this as advice.", "kind": "gmail", "start_s": 0.65, "end_s": 1.81, "duration_s": 1.96}
+{"id": "20261110T144120Z_f8hg8x", "text": "Label this as a voice note.", "kind": "gmail", "start_s": 0.69, "end_s": 1.8, "duration_s": 1.88}
+{"id": "20261110T144132Z_txt4md", "text": "Label this Hannah.", "kind": "gmail", "start_s": 0.69, "end_s": 1.6, "duration_s": 1.65}
+{"id": "20261110T144135Z_8xjrze", "text": "Label this as Job Search.", "kind": "gmail", "start_s": 0.83, "end_s": 2.31, "duration_s": 2.42}
+{"id": "20261110T144137Z_98l1e0", "text": "Show the delivery tracking emails.", "kind": "gmail", "start_s": 0.64, "end_s": 2.29, "duration_s": 2.29}
+{"id": "20261110T144146Z_4cq94p", "text": "Label this as delivery tracking.", "kind": "gmail", "start_s": 0.79, "end_s": 2.34, "duration_s": 2.44}
+{"id": "20261110T144148Z_jo55hm", "text": "Show my bills.", "kind": "gmail", "start_s": 0.78, "end_s": 1.53, "duration_s": 1.63}
+{"id": "20261110T144222Z_g3dtkx", "text": "Label this as a listing request.", "kind": "gmail", "start_s": 0.84, "end_s": 2.34, "duration_s": 2.48}
+{"id": "20261110T144224Z_jjfuow", "text": "Label this as an invoice.", "kind": "gmail", "start_s": 0.74, "end_s": 1.95, "duration_s": 2.02}
+{"id": "20261110T144229Z_3jqw56", "text": "Label this as a paid opportunity.", "kind": "gmail", "start_s": 0.88, "end_s": 2.57, "duration_s": 2.59}
+{"id": "20261110T144237Z_04qi13", "text": "Show emails from the accountant.", "kind": "gmail", "start_s": 0.8, "end_s": 2.07, "duration_s": 2.07}
+{"id": "20261110T144241Z_f8cwz2", "text": "Show the latest bills.", "kind": "gmail", "start_s": 0.55, "end_s": 1.39, "duration_s": 1.54}
+{"id": "20261110T144243Z_blpvm5", "text": "Label this for the accountant.", "kind": "gmail", "start_s": 0.68, "end_s": 1.8, "duration_s": 1.93}
+{"id": "20261110T144245Z_llfqli", "text": "Label this pseudospam.", "kind": "gmail", "start_s": 0.62, "end_s": 1.7, "duration_s": 1.81}
+{"id": "20261110T144254Z_47e5gv", "text": "Mark this as nuisance email.", "kind": "gmail", "start_s": 0.62, "end_s": 1.86, "duration_s": 2.01}
+{"id": "20261110T144301Z_aeu8ci", "text": "Label this prompt submission.", "kind": "gmail", "start_s": 0.73, "end_s": 1.91, "duration_s": 2.02}
+{"id": "20261110T144318Z_pp0xb0", "text": "Label this as an itinerary.", "kind": "gmail", "start_s": 0.77, "end_s": 2.0, "duration_s": 2.11}
+{"id": "20261110T144431Z_q8i2ja", "text": "Label this purchasing research.", "kind": "gmail", "start_s": 1.16, "end_s": 2.82, "duration_s": 2.92}
+{"id": "20261110T144435Z_czpw03", "text": "Label this as a collaboration.", "kind": "gmail", "start_s": 0.82, "end_s": 2.12, "duration_s": 2.26}
+{"id": "20261110T144438Z_paj4iz", "text": "Label this My Weird Prompts.", "kind": "gmail", "start_s": 0.73, "end_s": 2.07, "duration_s": 2.22}
+{"id": "20261110T144440Z_u54wbh", "text": "Label this Carrot Cake AI.", "kind": "gmail", "start_s": 0.68, "end_s": 1.94, "duration_s": 2.08}
+{"id": "20261110T144445Z_xdhx8i", "text": "Label this as a flight booking.", "kind": "gmail", "start_s": 0.88, "end_s": 2.03, "duration_s": 2.19}
+{"id": "20261110T144452Z_pisakj", "text": "Label this as needs reply.", "kind": "gmail", "start_s": 0.71, "end_s": 1.91, "duration_s": 2.02}
+{"id": "20261110T144456Z_u2y9rf", "text": "Show the job alerts.", "kind": "gmail", "start_s": 0.77, "end_s": 1.66, "duration_s": 1.67}
+{"id": "20261110T144500Z_j97adu", "text": "Read my newsletters.", "kind": "gmail", "start_s": 0.58, "end_s": 1.51, "duration_s": 1.61}
+{"id": "20261110T144509Z_jqsgbp", "text": "Show emails labelled Medical.", "kind": "gmail", "start_s": 0.72, "end_s": 1.86, "duration_s": 2.0}
+{"id": "20261110T144515Z_2ybezw", "text": "Show the receipts from this month.", "kind": "gmail", "start_s": 0.65, "end_s": 1.76, "duration_s": 1.91}
+{"id": "20261110T144520Z_azj6ao", "text": "Label this as a contact form.", "kind": "gmail", "start_s": 0.71, "end_s": 1.93, "duration_s": 2.07}
+{"id": "20261110T144526Z_fjyopa", "text": "Label this pension.", "kind": "gmail", "start_s": 0.69, "end_s": 1.49, "duration_s": 1.64}
+{"id": "20261110T144528Z_pba2v1", "text": "Show the recruiter emails.", "kind": "gmail", "start_s": 0.71, "end_s": 2.05, "duration_s": 2.06}
+{"id": "20261110T144640Z_j7ih1g", "text": "Label this as a note to self.", "kind": "gmail", "start_s": 0.38, "end_s": 2.01, "duration_s": 2.01}
+{"id": "20261110T144642Z_ntm7jv", "text": "Label this as a sales pitch.", "kind": "gmail", "start_s": 0.84, "end_s": 2.01, "duration_s": 2.08}
+{"id": "20261110T144644Z_yanl6r", "text": "Label this Ezra Gan.", "kind": "gmail", "start_s": 0.79, "end_s": 1.97, "duration_s": 2.1}
+{"id": "20261110T144649Z_xc1ur8", "text": "Label this Friends.", "kind": "gmail", "start_s": 0.65, "end_s": 1.52, "duration_s": 1.65}
+{"id": "20261110T144651Z_sgciwh", "text": "Label this as an uptime alert.", "kind": "gmail", "start_s": 0.64, "end_s": 2.0, "duration_s": 2.06}
+{"id": "20261110T144652Z_da5qow", "text": "Read the latest bill.", "kind": "gmail", "start_s": 0.65, "end_s": 1.42, "duration_s": 1.5}
+{"id": "20261110T144704Z_cj260c", "text": "Summarise today's newsletters.", "kind": "gmail", "start_s": 0.73, "end_s": 1.95, "duration_s": 2.09}
+{"id": "20261110T144708Z_g3l392", "text": "Read the latest email from the bank.", "kind": "gmail", "start_s": 0.84, "end_s": 2.17, "duration_s": 2.29}
+{"id": "20261110T144715Z_by2gqs", "text": "Label this reply now.", "kind": "gmail", "start_s": 0.63, "end_s": 1.85, "duration_s": 2.0}
+{"id": "20261110T144717Z_ivp603", "text": "Label this electricity.", "kind": "gmail", "start_s": 0.65, "end_s": 1.67, "duration_s": 1.82}
+{"id": "20261110T144722Z_7v847d", "text": "Label this as a backup report.", "kind": "gmail", "start_s": 0.56, "end_s": 2.03, "duration_s": 2.15}
+{"id": "20261110T144726Z_dhm1lu", "text": "Label this Parcel Home.", "kind": "gmail", "start_s": 0.77, "end_s": 1.88, "duration_s": 2.01}
+{"id": "20261110T144733Z_n3bizr", "text": "Label this agent message.", "kind": "gmail", "start_s": 0.65, "end_s": 1.97, "duration_s": 1.98}
+{"id": "20261110T144735Z_g9c4a6", "text": "Write an email to the bank.", "kind": "gmail", "start_s": 0.62, "end_s": 1.56, "duration_s": 1.72}
+{"id": "20261110T144746Z_z7c3da", "text": "Send this from the Hebrish address.", "kind": "gmail", "start_s": 0.68, "end_s": 2.11, "duration_s": 2.26}
+{"id": "20261110T144833Z_ldy1ae", "text": "Show the Gan emails.", "kind": "gmail", "start_s": 0.59, "end_s": 1.83, "duration_s": 1.94}
+{"id": "20261110T144844Z_dirocj", "text": "Label this Bituach Leumi.", "kind": "gmail", "start_s": 0.54, "end_s": 1.87, "duration_s": 2.1}
+{"id": "20261110T144846Z_r583ug", "text": "Label this Apartment.", "kind": "gmail", "start_s": 0.76, "end_s": 1.79, "duration_s": 1.94}
+{"id": "20261110T144853Z_61kw53", "text": "Show my newsletters.", "kind": "gmail", "start_s": 0.6, "end_s": 1.49, "duration_s": 1.68}
+{"id": "20261110T144902Z_8x078t", "text": "Label this Technical.", "kind": "gmail", "start_s": 0.65, "end_s": 1.66, "duration_s": 1.82}
+{"id": "20261110T144909Z_ijshuy", "text": "Show emails labelled Ezra.", "kind": "gmail", "start_s": 0.75, "end_s": 2.02, "duration_s": 2.18}
+{"id": "20261110T144916Z_cw0liv", "text": "Show emails labelled needs reply.", "kind": "gmail", "start_s": 0.87, "end_s": 2.61, "duration_s": 2.78}
+{"id": "20261110T144918Z_91xjr7", "text": "Label this Personal.", "kind": "gmail", "start_s": 0.68, "end_s": 1.63, "duration_s": 1.77}
+{"id": "20261110T144925Z_q80xcs", "text": "Label this as genuine.", "kind": "gmail", "start_s": 0.65, "end_s": 1.65, "duration_s": 1.8}
+{"id": "20261110T144928Z_915la7", "text": "Show the reply now label.", "kind": "gmail", "start_s": 0.76, "end_s": 1.86, "duration_s": 2.0}
+{"id": "20261110T144929Z_wl0hhb", "text": "Label this as a receipt.", "kind": "gmail", "start_s": 0.58, "end_s": 1.59, "duration_s": 1.73}
+{"id": "20261110T144938Z_44vhsw", "text": "Show emails labelled Hannah.", "kind": "gmail", "start_s": 0.63, "end_s": 1.85, "duration_s": 1.97}
+{"id": "20261110T144946Z_wh0g9d", "text": "Label this as an invitation.", "kind": "gmail", "start_s": 0.67, "end_s": 1.9, "duration_s": 2.0}
+{"id": "20261110T144953Z_07hm7g", "text": "Label this for archiving.", "kind": "gmail", "start_s": 0.65, "end_s": 1.68, "duration_s": 1.81}
+{"id": "20261110T144958Z_jzg7la", "text": "Show the invoices from this month.", "kind": "gmail", "start_s": 0.7, "end_s": 2.19, "duration_s": 2.28}
+{"id": "20261110T145001Z_mb282q", "text": "Mark this expense as filed.", "kind": "gmail", "start_s": 0.83, "end_s": 2.03, "duration_s": 2.14}
+{"id": "20261110T145006Z_o3t2ov", "text": "Label this as proof of address.", "kind": "gmail", "start_s": 0.63, "end_s": 2.05, "duration_s": 2.2}
+{"id": "20261110T145008Z_lhsonu", "text": "Label this pending reading.", "kind": "gmail", "start_s": 0.74, "end_s": 2.01, "duration_s": 2.13}
+{"id": "20261110T145012Z_14dha2", "text": "Label this internet bill.", "kind": "gmail", "start_s": 0.56, "end_s": 1.71, "duration_s": 1.83}
+{"id": "20261110T145015Z_rt25d2", "text": "Label this as a recruiter.", "kind": "gmail", "start_s": 0.73, "end_s": 1.9, "duration_s": 2.03}
+{"id": "20261110T145022Z_7p9hda", "text": "Email this to myself as a note.", "kind": "gmail", "start_s": 0.82, "end_s": 2.04, "duration_s": 2.11}
+{"id": "20261110T145027Z_mul272", "text": "Label this Expenses to file.", "kind": "gmail", "start_s": 0.78, "end_s": 2.29, "duration_s": 2.44}
+{"id": "20261110T145029Z_snezgo", "text": "Label this Iriyah.", "kind": "gmail", "start_s": 0.74, "end_s": 1.97, "duration_s": 2.09}
+{"id": "20261110T145032Z_pc3tc0", "text": "Move this out of pseudospam.", "kind": "gmail", "start_s": 0.79, "end_s": 2.11, "duration_s": 2.24}
+{"id": "20261110T145034Z_lw1vqg", "text": "Show what's in Expenses to file.", "kind": "gmail", "start_s": 0.75, "end_s": 2.16, "duration_s": 2.3}
+{"id": "20261116T082328Z_chy99s", "text": "Treat these like the last one.", "kind": "gmail", "start_s": 1.05, "end_s": 2.24, "duration_s": 2.44}
+{"id": "20261116T082331Z_gsaecg", "text": "Make a filter that deletes these.", "kind": "gmail", "start_s": 1.0, "end_s": 2.54, "duration_s": 2.72}
+{"id": "20261116T082335Z_uaptb9", "text": "Make a filter that skips the inbox.", "kind": "gmail", "start_s": 1.57, "end_s": 3.23, "duration_s": 3.24}
+{"id": "20261116T082338Z_4b24ii", "text": "Nest this label under work.", "kind": "gmail", "start_s": 0.77, "end_s": 2.19, "duration_s": 2.7}
+{"id": "20261116T082341Z_jl6rlq", "text": "Block this on the mail server.", "kind": "gmail", "start_s": 1.2, "end_s": 2.51, "duration_s": 2.63}
+{"id": "20261116T082349Z_yf9sl4", "text": "Close the pop-up.", "kind": "browser_control", "start_s": 1.06, "end_s": 1.86, "duration_s": 2.18}
+{"id": "20261116T082412Z_4nbcjh", "text": "Carry on in the browser.", "kind": "browser_control", "start_s": 0.84, "end_s": 1.87, "duration_s": 2.11}

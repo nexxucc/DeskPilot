@@ -1,0 +1,13 @@
+{"id": "20261105T015114Z_jq7j54", "text": "Scratch that.", "kind": "asr_controls", "start_s": 0.6, "end_s": 1.18, "duration_s": 1.55}
+{"id": "20261109T103546Z_4uc154", "text": "Hey Jeeves, No, cancel that.", "kind": "agent", "start_s": 0.79, "end_s": 2.08, "duration_s": 2.33}
+{"id": "20261109T103918Z_alxm07", "text": "Hey Jeeves, stop.", "kind": "agent", "start_s": 0.7, "end_s": 1.63, "duration_s": 1.91}
+{"id": "20261109T103953Z_sx1w5v", "text": "Jeeves, cancel the last command.", "kind": "agent", "start_s": 0.81, "end_s": 2.15, "duration_s": 2.45}
+{"id": "20261109T112352Z_g5ykrz", "text": "Stop typing.", "kind": "whatsapp_voice", "start_s": 0.88, "end_s": 1.72, "duration_s": 2.0}
+{"id": "20261110T100857Z_igf1fr", "text": "Hold on.", "kind": "agent_turns", "start_s": 0.94, "end_s": 1.36, "duration_s": 1.84}
+{"id": "20261110T101212Z_hvb9e5", "text": "Stop, stop.", "kind": "chatter", "start_s": 0.95, "end_s": 1.64, "duration_s": 1.91}
+{"id": "20261110T104913Z_1dpvwf", "text": "Cancel that request now.", "kind": "agent_turns", "start_s": 0.84, "end_s": 1.92, "duration_s": 2.2}
+{"id": "20261110T153244Z_qvwh40", "text": "Hold it there.", "kind": "hitl_drafts", "start_s": 0.78, "end_s": 1.28, "duration_s": 1.44}
+{"id": "20261110T153246Z_hz9mcz", "text": "Hold off on sending.", "kind": "hitl_drafts", "start_s": 0.9, "end_s": 1.73, "duration_s": 1.88}
+{"id": "20261110T162417Z_z2u59n", "text": "Wait, stop this task.", "kind": "agent_steering", "start_s": 0.71, "end_s": 1.76, "duration_s": 1.8}
+{"id": "20261110T163418Z_5esdi1", "text": "Stop this task immediately.", "kind": "agent_steering", "start_s": 0.69, "end_s": 1.96, "duration_s": 2.1}
+{"id": "20261116T082351Z_w9qyg2", "text": "Stop controlling the browser.", "kind": "browser_control", "start_s": 1.01, "end_s": 2.15, "duration_s": 2.27}

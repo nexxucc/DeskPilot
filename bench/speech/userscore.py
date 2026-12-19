@@ -36,9 +36,9 @@ def _start() -> None:
 
 
 def published(audio: np.ndarray, pause_ms: int) -> list[str]:
-    """The relation of every new ``rev`` the listener publishes for this audio."""
+    """The relation of every new goal, or extension of one, the listener publishes for this audio."""
     audio = np.concatenate([audio, np.zeros(2 * RATE, np.float32)])
-    out, rev = [], 0
+    out, rev, goal = [], 0, 0
     with ThreadPoolExecutor(1) as pool:
         tracker = IntentTracker(pause_ms=pause_ms)
         listener = Listener(PauseDetector(pause_ms=pause_ms), _worker["parakeet"], pool, tracker)
@@ -46,7 +46,9 @@ def published(audio: np.ndarray, pause_ms: int) -> list[str]:
             for intent in listener.feed(audio[i : i + BLOCK], i * 10**9 // RATE):
                 if intent.rev != rev:
                     rev = intent.rev
-                    out.append(intent.relation)
+                    if intent.goal != goal or intent.relation == "extends":
+                        out.append(intent.relation)
+                    goal = intent.goal
             for _, job, _ in list(listener._jobs):
                 job.result()  # the recording plays faster than real time
     return out

@@ -5,6 +5,10 @@ speech that resumes before FINAL belongs to the same utterance. A change to the 
 a new utterance with words in it, a stop phrase or a correction bumps `goal`. A stop phrase or a
 correction may also be what was added after a pause. Speech that goes on too long (a television, people
 talking) is closed and dropped, and nothing more is heard until it pauses.
+
+Before the first pause, two partial transcripts in a row that agree are published early, marked
+`ready`. That text stays apart from what the pauses say, so stop phrases and corrections are still
+matched only after a real pause.
 """
 
 from __future__ import annotations
@@ -60,6 +64,10 @@ class IntentTracker:
         self._awaited = 0  # pauses whose transcript has not arrived
         self._said = ""  # text published for this utterance
         self._stopped = False  # that text was a stop phrase
+        self._partial = ""  # the latest partial transcript
+        self._early = ""  # text published from partials, before any pause
+        self._paused = False  # a pause has been reported in this utterance
+        self._ready = False
         self._before = ""  # what had been published when that stop phrase was said
         self._rev = self._goal = 0
         self._text = ""
@@ -80,6 +88,7 @@ class IntentTracker:
                 self._relation,
                 self._onset_ns,
                 self._last_ns,
+                self._ready,
             )
         ]
 
@@ -95,6 +104,7 @@ class IntentTracker:
                 self._onset_ns = t_ns
                 self._said, self._stopped, self._awaited = "", False, 0
                 self._before = ""
+                self._partial, self._early, self._paused, self._ready = "", "", False, False
             self._speaking = True
             self._state, self._last_ns = "SPEAKING", t_ns
             return self._intent()
@@ -102,6 +112,7 @@ class IntentTracker:
             self._speaking = False
             self._last_ns = t_ns - self._pause_ns
             self._awaited += 1
+            self._paused = True
             return []
         if self.open:
             if self._awaited or t_ns - self._last_ns < self._final_ns:
@@ -130,6 +141,8 @@ class IntentTracker:
             self._text, self._relation = last_part, "cancels"
             self._state, self._final_at_ns = "FINAL", t_ns
         else:
+            if self._early and not self._said:
+                self._withdraw()
             self._state = "IDLE"
         return self._intent()
 
@@ -146,16 +159,18 @@ class IntentTracker:
             if self._stopped:
                 return []
             self._before = self._said
-            self._stopped, self._said = True, words
+            self._stopped, self._said, self._ready = True, words, False
             self._goal, self._rev = self._goal + 1, self._rev + 1
             self._text, self._relation, self._state = text, "cancels", state
             return self._intent()
         if not complete:
-            return []
+            return self._partly(text, words)
         if not words or words in BACKCHANNELS:
             if self._said or self._speaking:
                 return []
             self.open = False
+            if self._early:
+                self._withdraw()
             self._state = "IDLE"  # releases commands held while this was being said
             return self._intent()
         # A stop grows into a task only with more words. The same audio spelled another way does not,
@@ -166,10 +181,13 @@ class IntentTracker:
         ):
             self._state = state
             return self._intent()
-        if not self._said or self._stopped:  # also a "stop" that grew into a longer sentence
+        if self._early and not self._said:  # the goal was opened by the partials
+            if words != self._early:
+                self._rev, self._ready = self._rev + 1, False
+        elif not self._said or self._stopped:  # also a "stop" that grew into a longer sentence
             self._goal, self._rev, self._relation = self._goal + 1, self._rev + 1, "new"
         elif words != self._said:
-            self._rev += 1
+            self._rev, self._ready = self._rev + 1, False
             added = added_words(self._said, words)
             if added and is_stop(added):  # "scroll down" ... "cancel that"
                 self._goal, self._relation = self._goal + 1, "cancels"
@@ -183,3 +201,22 @@ class IntentTracker:
         self._said, self._stopped = words, False
         self._text, self._state = text, state
         return self._intent()
+
+    def _partly(self, text: str, words: str) -> list[Intent]:
+        """A partial that is no stop phrase: publish it if the one before said the same."""
+        agreed, self._partial = words == self._partial, words
+        if not agreed or self._paused or self._said or not words or words in BACKCHANNELS:
+            return []
+        if words == self._early:
+            return []
+        if not self._early:
+            self._goal, self._relation = self._goal + 1, "new"
+        self._rev += 1
+        self._early, self._ready = words, True
+        self._text, self._state = text, "SPEAKING"
+        return self._intent()
+
+    def _withdraw(self) -> None:
+        """The whole transcript does not bear out the early text: a new `rev` cancels its call."""
+        self._rev += 1
+        self._early, self._text, self._ready = "", "", False

@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+from deskpilot.infer.client import data_dir
 from deskpilot.trace import Tracer
 
 RATE = 16_000
@@ -74,24 +75,34 @@ def join(
 
 
 def utterance(
-    texts: tuple[str, ...], clip_list: str, wav_dir: str | Path, gap_ms: int
+    texts: tuple[str, ...], clip_list: str, wav_dir: str | Path, gap_ms: int, take: int = 0
 ) -> tuple[np.ndarray, float]:
     """Audio and end of speech for the sentences of a task.
 
     `clip_list` is the JSON lines of the selected takes (id, text, start_s, end_s); sentences are matched on
-    exact text and the audio is `wav_dir/<id>.wav`.
+    exact text and the audio is `wav_dir/<id>.wav`. A sentence may have several takes; `take` (the repeat
+    number) goes round them.
     """
-    takes: dict[str, dict] = {}
+    takes: dict[str, list[dict]] = {}
     for line in clip_list.splitlines():
         if line.strip():
-            take = json.loads(line)
-            takes.setdefault(take["text"], take)
+            entry = json.loads(line)
+            takes.setdefault(entry["text"], []).append(entry)
     missing = [t for t in texts if t not in takes]
     if missing:
         raise KeyError(f"no selected take for: {missing}")
-    chosen = [takes[t] for t in texts]
+    chosen = [takes[t][take % len(takes[t])] for t in texts]
     clips = [load_clip(Path(wav_dir) / f"{take['id']}.wav") for take in chosen]
     return join(clips, gap_ms, [(take["start_s"], take["end_s"]) for take in chosen])
+
+
+def benchmark_utterance(texts: tuple[str, ...], gap_ms: int, take: int = 0) -> tuple[np.ndarray, float]:
+    """`utterance` from the main clip list: our own recordings in the data folder, several takes a sentence.
+
+    The list's start_s and end_s bound the speech. Its peak_* fields run late and are not used.
+    """
+    folder = data_dir() / "user-voice"
+    return utterance(texts, (folder / "clips.jsonl").read_text(encoding="utf-8"), folder, gap_ms, take)
 
 
 def find(recording: np.ndarray, clip: np.ndarray) -> tuple[int, float]:

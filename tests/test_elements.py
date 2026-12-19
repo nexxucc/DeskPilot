@@ -128,6 +128,36 @@ async def test_list_locate_and_focus(browser):
     assert (await browser.locate(save)).status == "gone"
 
 
+def _normal(number: int) -> dict:
+    return {"id": number, "address": f"0x{number}00", "name": str(number), "type": "normal"}
+
+
+_SCRATCH = {"address": "0xabc", "name": "special:scratchpad", "type": "special"}  # no "id"
+_NONE_SHOWN = {"address": "", "name": "", "type": ""}
+
+
+def _monitor(special: dict | None = _NONE_SHOWN) -> dict:
+    monitor = {"id": 0, "scale": 1, "activeWorkspace": _normal(2)}
+    return monitor if special is None else monitor | {"specialWorkspace": special}
+
+
+@pytest.mark.parametrize(
+    ("special", "covers"),
+    [(_NONE_SHOWN, False), (_SCRATCH, True), (None, False)],
+    ids=["scratchpad hidden", "scratchpad shown", "no special key"],
+)
+def test_a_scratchpad_window_covers_only_while_its_workspace_is_shown(special, covers):
+    view = {"title": "test page", "inner": [800, 500], "dpr": 1}
+
+    def client(address, pid, workspace):
+        return {"address": address, "pid": pid, "title": "test page", "workspace": workspace, "monitor": 0,
+                "at": [60, 10], "size": [800, 600], "floating": False, "fullscreen": 0}  # fmt: skip
+
+    clients = [client("a", 7, _normal(2)), client("s", 9, _SCRATCH)]
+    seen = place(clients, [_monitor(special)], {"address": "a"}, 7, view)
+    assert bool(seen.above) is covers and not seen.blocked
+
+
 def test_placement_needs_a_visible_window_and_knows_what_floats_above():
     view = {"title": "test page", "inner": [1800, 900], "dpr": 1}
 
@@ -136,7 +166,7 @@ def test_placement_needs_a_visible_window_and_knows_what_floats_above():
             "address": address,
             "pid": pid,
             "title": "test page - Brave",
-            "workspace": {"id": workspace},
+            "workspace": _normal(workspace),
             "monitor": 0,
             "at": list(at),
             "size": list(size),
@@ -144,7 +174,7 @@ def test_placement_needs_a_visible_window_and_knows_what_floats_above():
             "fullscreen": 0,
         }
 
-    monitors = [{"id": 0, "scale": 1, "activeWorkspace": {"id": 2}, "specialWorkspace": {"id": 0}}]
+    monitors = [_monitor()]
     other = client("b", 9, 2, floating=True, at=(100, 100), size=(200, 200))
     seen = place([client("a", 7, 2), other], monitors, {"address": "b"}, 7, view)
     assert seen.origin == (85.0, 110.0) and not seen.focused and seen.above[0].w == 200
@@ -178,10 +208,10 @@ async def test_a_fullscreen_neighbour_covers_everything(fullscreen):
     view = {"title": "test page", "inner": [800, 500], "dpr": 1, "doc": "d"}
 
     def client(address, pid, **extra):
-        return {"address": address, "pid": pid, "title": "test page", "workspace": {"id": 2}, "monitor": 0,
+        return {"address": address, "pid": pid, "title": "test page", "workspace": _normal(2), "monitor": 0,
                 "at": [60, 10], "size": [800, 600], "floating": False, "fullscreen": 0} | extra  # fmt: skip
 
-    monitors = [{"id": 0, "scale": 1, "activeWorkspace": {"id": 2}, "specialWorkspace": {"id": 0}}]
+    monitors = [_monitor()]
     clients = [client("a", 7), client("b", 9, fullscreen=fullscreen)]
     covered = place(clients, monitors, {"address": "a"}, 7, view)
     assert covered.blocked and not covered.focused

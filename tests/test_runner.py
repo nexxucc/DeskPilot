@@ -1,5 +1,6 @@
 import json
 import time
+from dataclasses import replace
 
 import pytest
 
@@ -112,3 +113,36 @@ async def test_a_replay_only_system_is_refused_live(tmp_path):
     matrix = runner.Matrix("live", ("B1-fast",), ("scroll-down",), 1, 0, "abc")
     with pytest.raises(ValueError, match="replay"):
         await runner.run_matrix(tmp_path, matrix, None)
+
+
+async def test_another_sentence_gap_is_only_for_two_sentence_tasks(tmp_path):
+    short = runner.Matrix("replay", ("B1",), ("first-result",), 1, 0, "abc", gap_ms=150)
+    with pytest.raises(ValueError, match="two sentences"):
+        await runner.run_matrix(tmp_path, short, fake_execute())
+    assert {s.gap_ms for s in runner.plan(replace(short, tasks=("cancelled",)))} == {150}
+
+
+def test_actions_after_the_goal_is_met_are_extra():
+    trace = [{"ev": "action", "t_ns": t} for t in (100_000_000, 900_000_000)]
+    # met by the first action's effect, even if its page time comes out slightly before the action
+    assert runner.extra_actions(trace, 99_000_000, by_action=True) == 1
+    assert runner.extra_actions(trace, 950_000_000, by_action=True) == 0
+    # met by the speech or by the page: every later action is extra
+    assert runner.extra_actions(trace, 50_000_000, by_action=False) == 2
+    assert runner.extra_actions(trace, None, by_action=True) == 0
+
+
+async def test_a_rate_limited_run_is_discarded_and_done_again(tmp_path):
+    calls = []
+    good = fake_execute()
+
+    async def execute(spec, tracer):
+        calls.append(spec.run_id)
+        if len(calls) == 1:
+            raise runner.RateLimited("over 8000 tokens per minute")
+        return await good(spec, tracer)
+
+    rows = await runner.run_matrix(tmp_path, MATRIX, execute, limit_wait_s=0)
+    first = [r for r in rows if r["run_id"] == calls[0]]
+    assert [r["status"] for r in first] == ["discarded", "ok"]
+    assert "latency_ms" not in first[0]

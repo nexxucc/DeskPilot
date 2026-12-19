@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from bench.runner import read_results
+from bench.scenes import tasks
 from deskpilot.trace import read_trace
 
 SEGMENTS = (
@@ -39,6 +40,7 @@ def load(run_dirs: list[str | Path]) -> list[dict]:
             row["trace"] = directory / "traces" / f"{row['run_id']}.jsonl"
             row["planned"] = len(manifest["tasks"]) * manifest["repeats"]
             row["dir"] = str(directory)
+            row["gap_ms"] = manifest.get("gap_ms", tasks.JOIN_GAP_MS)
             rows.append(row)
     return rows
 
@@ -114,11 +116,16 @@ def _table(header: list[str], rows: list[list[str]]) -> str:
 
 def report(rows: list[dict]) -> str:
     out = []
-    for mode in ("live", "replay"):
-        of_mode = [r for r in rows if r["mode"] == mode]
+    # the second sentence-gap case is a different condition: its own section, never pooled
+    cases = sorted({(r["mode"] != "live", r.get("gap_ms", tasks.JOIN_GAP_MS)) for r in rows})
+    for replayed, gap_ms in cases:
+        mode = "replay" if replayed else "live"
+        of_mode = [r for r in rows if r["mode"] == mode and r.get("gap_ms", tasks.JOIN_GAP_MS) == gap_ms]
         if not of_mode:
             continue
         label = "Live runs" if mode == "live" else "Replayed model timing"
+        if gap_ms != tasks.JOIN_GAP_MS:
+            label += f", {gap_ms} ms between sentences"
         groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
         excluded: dict[str, int] = defaultdict(int)
         planned: dict[str, dict[str, int]] = defaultdict(dict)
@@ -145,6 +152,7 @@ def report(rows: list[dict]) -> str:
                     first,
                     done,
                     _rate([r.get("wrong", 0) > 0 for r in group]),
+                    _rate([r.get("extra", 0) > 0 for r in group]),
                     _rate(judged) if judged else "-",
                     str(len(latency)),
                     _success(group),
@@ -157,6 +165,7 @@ def report(rows: list[dict]) -> str:
             "first call",
             "runs",
             "runs with a wrong action",
+            "runs with an extra action",
             "acted on part of a sentence",
             "timed",
             "success",
@@ -164,9 +173,14 @@ def report(rows: list[dict]) -> str:
             "p95 ms",
         ]
         out.append(
-            f"## {label}\n\nBrackets are 95% bootstrap intervals. Latency is speech end to the first correct "
-            "effect, over successful runs only, so read it with the success rate.\n\n"
-            + _table(header, summary)
+            f"## {label}\n\nBrackets are 95% bootstrap intervals. Latency is speech end to the first "
+            "correct effect, over successful runs only, so read it with the success rate. An extra action is "
+            "one made after the goal was already met; it is counted apart from wrong actions and does not "
+            "change success. A single latency "
+            "is good to about +-20 ms (spread of the speech-end timestamp). "
+            "Each sentence has up to five recorded takes; repeats beyond that add timing samples only, not "
+            "new speech."
+            "\n\n" + _table(header, summary)
         )
         if excluded:
             out.append("Excluded runs: " + ", ".join(f"{n} {k}" for k, n in sorted(excluded.items())))

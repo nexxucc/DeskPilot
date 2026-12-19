@@ -6,8 +6,10 @@ Output directory: `manifest.json`, one trace per run in `traces/`, one line per 
 How one run is carried out (page, audio, system under test) is the `execute` argument.
 """
 
+import asyncio
 import json
 import random
+import re
 from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -41,6 +43,7 @@ class RunSpec:
     task: str
     repeat: int
     scene_seed: int  # same for every system, so they face the same page and replayed answers
+    gap_ms: int = tasks.JOIN_GAP_MS
 
 
 @dataclass(frozen=True)
@@ -52,6 +55,7 @@ class Matrix:
     seed: int
     commit: str
     settings: dict = field(default_factory=dict)  # every setting of every system, for the record
+    gap_ms: int = tasks.JOIN_GAP_MS
 
 
 @dataclass(frozen=True)
@@ -66,6 +70,29 @@ class Unavailable(Exception):
     """The harness could not do the run (browser gone, call budget spent). Not a result."""
 
 
+class RateLimited(Exception):
+    """A call was refused for the per-minute limit: the run says nothing about the system."""
+
+
+LIMIT_TRIES = 3
+LIMIT_REASON = "rate limit"
+# a refusal as the model client, the call budget and the scheduler word it
+_REFUSED = re.compile(r"HTTP 429|live call refused|per minute")
+
+
+def rate_limited(trace: list[dict], result: dict) -> bool:
+    """Whether the run waited for, or lost a call to, a rate limit. Its times must not be reported."""
+    said = [result.get("reason", "")]
+    for e in trace:
+        if e["ev"] == "guard" and e.get("outcome") == "waiting":
+            return True
+        if e["ev"] == "call_end":
+            said.append(e.get("finish", ""))
+        if e["ev"] == "goal_failed":
+            said.append(e.get("reason", ""))
+    return any(_REFUSED.search(str(text)) for text in said)
+
+
 Execute = Callable[[RunSpec, Tracer], Awaitable[PageData]]
 
 
@@ -77,7 +104,8 @@ def plan(matrix: Matrix) -> list[RunSpec]:
         for task in rng.sample(matrix.tasks, len(matrix.tasks)):
             scene_seed = random.Random(f"{matrix.seed}|{task}|{repeat}").randrange(1_000_000)
             for system in rng.sample(matrix.systems, len(matrix.systems)):
-                specs.append(RunSpec(f"r{len(specs):05d}", system, task, repeat, scene_seed))
+                run_id = f"r{len(specs):05d}"
+                specs.append(RunSpec(run_id, system, task, repeat, scene_seed, matrix.gap_ms))
     return specs
 
 
@@ -115,6 +143,23 @@ def cut_short(trace: list[dict], sentences: tuple[str, ...]) -> bool | None:
     return found
 
 
+CLOCK_SLACK_NS = 5_000_000  # a page time converted to our clock may come out a little early
+
+
+def extra_actions(trace: list[dict], met_ns: int | None, by_action: bool) -> int:
+    """Agent actions after the goal was met, counted apart from wrong ones.
+
+    With `by_action` the goal was met by an action's effect, and that action is the last one before it.
+    Otherwise it was met by something the agent did not do, and every later action is extra.
+    """
+    if met_ns is None:
+        return 0
+    times = [e["t_ns"] for e in trace if e["ev"] == "action"]
+    if by_action and any(t <= met_ns + CLOCK_SLACK_NS for t in times):
+        return sum(t > met_ns + CLOCK_SLACK_NS for t in times)
+    return sum(t > met_ns for t in times)
+
+
 def evaluate(spec: RunSpec, page: PageData, trace_path: Path, tracer: Tracer) -> dict:
     """Add the page's events to the trace and judge the run."""
     if page.synthetic:
@@ -126,6 +171,7 @@ def evaluate(spec: RunSpec, page: PageData, trace_path: Path, tracer: Tracer) ->
 
     try:
         correct_ns = None if verdict["correct_t_ms"] is None else to_ns(verdict["correct_t_ms"])
+        met_ns = None if verdict["met_t_ms"] is None else to_ns(verdict["met_t_ms"])
         for event in page.events:
             if event["type"] in INPUT_EVENTS:
                 correct = event["t_ms"] == verdict["correct_t_ms"] or None
@@ -140,6 +186,10 @@ def evaluate(spec: RunSpec, page: PageData, trace_path: Path, tracer: Tracer) ->
     if not truth:
         return {"status": "discarded", "reason": "no speech_end_truth in the trace"}
     calls = [e for e in trace if e["ev"] == "call_start"]
+    said = tasks.TASKS[spec.task].met_when_said
+    by_action = not said and any(
+        e["type"] in INPUT_EVENTS and e["t_ms"] == verdict["met_t_ms"] for e in page.events
+    )
     first_action = next((e["t_ns"] for e in trace if e["ev"] == "action"), None)
     return {
         "status": "ok",
@@ -151,6 +201,7 @@ def evaluate(spec: RunSpec, page: PageData, trace_path: Path, tracer: Tracer) ->
         ),
         "wrong": len(verdict["wrong"]),
         "missed_click": len(verdict["missed_click"]),
+        "extra": extra_actions(trace, truth[-1] if said else met_ns, by_action),
         "mutated": verdict["mutated"],
         "cut_short": cut_short(trace, tasks.TASKS[spec.task].utterances),
         "calls": len(calls),
@@ -159,17 +210,46 @@ def evaluate(spec: RunSpec, page: PageData, trace_path: Path, tracer: Tracer) ->
     }
 
 
+async def _one(out: Path, spec: RunSpec, execute: Execute) -> dict:
+    trace_path = out / "traces" / f"{spec.run_id}.jsonl"
+    if trace_path.exists():
+        attempt = len(list(trace_path.parent.glob(f"{spec.run_id}.attempt-*"))) + 1
+        trace_path.rename(trace_path.with_name(f"{spec.run_id}.attempt-{attempt}"))
+    limited = False
+    with Tracer(trace_path, spec.run_id) as tracer:
+        try:
+            page = await execute(spec, tracer)
+            result = evaluate(spec, page, trace_path, tracer)
+        except Unavailable:
+            raise
+        except RateLimited:
+            limited, result = True, {}
+        except Exception as error:  # the system under test failed: that counts against it
+            result = {"status": "ok", "outcome": "error", "reason": repr(error)[:300]}
+    if limited or rate_limited(read_trace(trace_path), result):
+        return {"status": "discarded", "reason": LIMIT_REASON}
+    return result
+
+
 async def run_matrix(
     out_dir: str | Path,
     matrix: Matrix,
     execute: Execute,
     pace: Callable[[RunSpec], Awaitable[None]] | None = None,
+    limit_wait_s: float = 60.0,
 ) -> list[dict]:
-    """Do every run not yet finished. `pace` is awaited before each one (rate limits)."""
+    """Do every run not yet finished. `pace` is awaited before each one (rate limits).
+
+    A run that met a rate limit is discarded and done again after `limit_wait_s`, `LIMIT_TRIES` times
+    at most; if it is still refused, starting the matrix again takes it up once more.
+    """
     if matrix.mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
     if matrix.mode == "live" and REPLAY_ONLY & set(matrix.systems):
         raise ValueError(f"{sorted(REPLAY_ONLY & set(matrix.systems))} only run in replay mode")
+    single = [t for t in matrix.tasks if len(tasks.TASKS[t].utterances) < 2]
+    if matrix.gap_ms != tasks.JOIN_GAP_MS and single:
+        raise ValueError(f"another gap between sentences only makes sense with two sentences: {single}")
     out = Path(out_dir)
     (out / "traces").mkdir(parents=True, exist_ok=True)
     manifest = json.loads(json.dumps(asdict(matrix)))
@@ -185,26 +265,20 @@ async def run_matrix(
     for spec in plan(matrix):
         if spec.run_id in finished:
             continue
-        if pace:
-            await pace(spec)
-        trace_path = out / "traces" / f"{spec.run_id}.jsonl"
-        if trace_path.exists():
-            attempt = len(list(trace_path.parent.glob(f"{spec.run_id}.attempt-*"))) + 1
-            trace_path.rename(trace_path.with_name(f"{spec.run_id}.attempt-{attempt}"))
-        with Tracer(trace_path, spec.run_id) as tracer:
-            try:
-                page = await execute(spec, tracer)
-                result = evaluate(spec, page, trace_path, tracer)
-            except Unavailable:
-                raise
-            except Exception as error:  # the system under test failed: that counts against it
-                result = {"status": "ok", "outcome": "error", "reason": repr(error)[:300]}
-        row = {**asdict(spec), "mode": matrix.mode, **result}
-        with (out / "results.jsonl").open("a+") as f:
-            f.seek(0, 2)
-            if f.tell():
-                f.seek(f.tell() - 1)
-                if f.read(1) != "\n":
-                    f.write("\n")
-            f.write(json.dumps(row) + "\n")
+        for attempt in range(LIMIT_TRIES):
+            if attempt:
+                await asyncio.sleep(limit_wait_s)
+            if pace:
+                await pace(spec)
+            result = await _one(out, spec, execute)
+            row = {**asdict(spec), "mode": matrix.mode, **result}
+            with (out / "results.jsonl").open("a+") as f:
+                f.seek(0, 2)
+                if f.tell():
+                    f.seek(f.tell() - 1)
+                    if f.read(1) != "\n":
+                        f.write("\n")
+                f.write(json.dumps(row) + "\n")
+            if result.get("reason") != LIMIT_REASON:
+                break
     return read_results(out)

@@ -24,6 +24,7 @@ EVENTS = frozenset(
         "action",
         "effect",
         "goal_failed",
+        "stt_restart",
     }
 )
 

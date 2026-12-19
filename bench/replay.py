@@ -21,6 +21,7 @@ import sys
 import threading
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -77,6 +78,14 @@ def load_recordings(root: str | Path) -> dict[Key, list[Recording]]:
             )
         )
     return dict(found)
+
+
+def synthetic_recording(text: str) -> Recording:
+    """A hand-made answer in the form of a recorded one, one event per few characters."""
+    pieces = [text[i : i + 4] for i in range(0, len(text), 4)]
+    events = [json.dumps({"choices": [{"delta": {"content": p}}]}) for p in pieces]
+    events += [json.dumps({"choices": [{"delta": {}, "finish_reason": "stop"}]}), "[DONE]"]
+    return Recording("", "synthetic", "any", True, tuple((0, e) for e in events), None, None, "")
 
 
 def build_delays(recordings: dict[Key, list[Recording]]) -> dict:
@@ -137,6 +146,7 @@ class ReplayServer(ThreadingHTTPServer):
         seed: int = 0,
         allow_synthetic: bool = False,
         port: int = 0,
+        answer: Callable[[Key, str], str | None] | None = None,
     ) -> None:
         super().__init__(("127.0.0.1", port), _Handler)
         self.recordings = {
@@ -144,6 +154,8 @@ class ReplayServer(ThreadingHTTPServer):
             for k, v in recordings.items()
             if (kept := [r for r in v if allow_synthetic or not r.synthetic])
         }
+        # End-to-end checks only: an answer made from the request's text, always marked synthetic.
+        self.answer = answer if allow_synthetic else None
         self.delays = delays
         self.seed = seed
         self.log: list[dict] = []  # one entry per answered or refused call
@@ -223,6 +235,11 @@ class _Handler(BaseHTTPRequestHandler):
         content = body["messages"][-1]["content"]
         mode = "image" if any(p.get("type") == "image_url" for p in content) else "text"
         warm = body.get("max_completion_tokens") == 1
+        if self.server.answer:
+            parts_of = content if isinstance(content, list) else []
+            text = self.server.answer(key, "\n".join(p.get("text", "") for p in parts_of))
+            if text is not None:
+                self.server.recordings[key] = [synthetic_recording(text)]
         rec, occurrence = self.server.take(key)
         if rec is None:
             self._refuse(404, f"no recording for {key}", key)

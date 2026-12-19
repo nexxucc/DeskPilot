@@ -108,10 +108,10 @@ async def _act(parts: Parts, snapshot, item, ids: dict) -> bool:
         r = element.rect
         point = (r.x + r.w // 2, r.y + r.h // 2)
     elif verb == "click_xy":
-        scale = snapshot.frame.width / 1280
-        point = (round(args[0] * scale), round(args[1] * scale))
+        point = snapshot.frame.to_screen(args[0], args[1])
     elif verb == "scroll":
-        point = (snapshot.frame.width // 2, snapshot.frame.height // 2)
+        frame = snapshot.frame
+        point = (frame.x + frame.width // 2, frame.y + frame.height // 2)
 
     handler = {"open": parts.open_app, "goto": parts.goto}.get(verb)
     if verb in ("open", "goto") and handler is None:
@@ -162,7 +162,11 @@ class _Loop:
             with_image = settings.image_every_call or parts.wants_image(
                 call_index=index, elements=snapshot.elements, force=force_image
             )
-            image = await asyncio.to_thread(snapshot.frame.jpeg) if with_image else None
+            image, encode_wait_ms = None, None
+            if with_image:
+                encoding = time.monotonic_ns()
+                image = await asyncio.to_thread(snapshot.frame.jpeg)
+                encode_wait_ms = round((time.monotonic_ns() - encoding) / MS, 1)
             request = parts.build_request(
                 snapshot,
                 intent.text,
@@ -174,7 +178,7 @@ class _Loop:
             )
             self.gen += 1
             ids = {"gen": self.gen, "rev": intent.rev, "goal": intent.goal}
-            text = await _ask(parts, self.model, request, ids, trigger)
+            text = await _ask(parts, self.model, request, ids, trigger, encode_wait_ms)
             if settings.new_connection_per_call:
                 await self.model.aclose()
                 # Built now, outside the timed path: only the connection itself should be new.
@@ -228,9 +232,16 @@ async def run(parts: Parts, settings: Settings, *, scene: str = "") -> None:
             await loop.model.aclose()
 
 
-async def _ask(parts: Parts, model, request, ids: dict, trigger: str) -> str:
+async def _ask(parts: Parts, model, request, ids: dict, trigger: str, encode_wait_ms: float | None) -> str:
     mode = "image" if request.image else "text"
-    parts.emit("call_start", **ids, trigger=trigger, mode=mode, image_bytes=len(request.image or b""))
+    parts.emit(
+        "call_start",
+        **ids,
+        trigger=trigger,
+        mode=mode,
+        image_bytes=len(request.image or b""),
+        encode_wait_ms=encode_wait_ms,
+    )
     chunks: list[str] = []
     finish = "error"
     try:

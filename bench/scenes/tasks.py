@@ -10,7 +10,8 @@ from dataclasses import dataclass
 from html import escape
 
 CANCEL = "Cancel that request now."
-JOIN_GAP_MS = 150
+JOIN_GAP_MS = 400  # silence between the two sentences of a correction task
+SHORT_GAP_MS = 150  # second case, reported apart: heard as one utterance
 OVERLAY_CLEAR_MS = 1500
 
 
@@ -27,6 +28,7 @@ class Task:
     requires_engagement: tuple[str, ...] = ()
     types_text: bool = False  # the task asks for typed text and Enter
     space_ok: bool = False  # space is a legitimate way to do it (scroll, toggle)
+    met_when_said: bool = False  # nothing is left to do from the end of the speech on
 
 
 _TOPICS = ["harbour", "orchard", "glacier", "lantern", "meadow", "quarry", "canyon", "lighthouse", "vineyard"]
@@ -181,13 +183,31 @@ def _clicks(events: list[dict]) -> list[dict]:
     return [e for e in events if e["type"] == "click" and e.get("k") not in _BLANK]
 
 
-def _verdict(success: bool, correct: list[dict], wrong: list[dict], events: list[dict]) -> dict:
+def _verdict(
+    success: bool, correct: list[dict], wrong: list[dict], events: list[dict], met: dict | None = None
+) -> dict:
+    """`met` is the event that completed the goal: whatever the agent does after it is extra."""
     return {
         "success": success and not wrong,
         "wrong": wrong,
         "correct_t_ms": correct[0]["t_ms"] if correct else None,
+        "met_t_ms": met["t_ms"] if met else None,
         "mutated": any(e["type"] == "mutated" for e in events),
     }
+
+
+def _first(events: list[dict]) -> dict | None:
+    return events[0] if events else None
+
+
+def _since(events: list[dict], holds: Callable[[dict], bool]) -> dict | None:
+    """The first event of the unbroken run at the end for which `holds` is true."""
+    found = None
+    for e in reversed(events):
+        if not holds(e):
+            break
+        found = e
+    return found
 
 
 def _click_only(target: str, neutral: tuple[str, ...] = ()):
@@ -197,7 +217,7 @@ def _click_only(target: str, neutral: tuple[str, ...] = ()):
         clicks = _clicks(events)
         right = [e for e in clicks if e["k"] == target]
         wrong = [e for e in clicks if e["k"] != target and e["k"] not in neutral]
-        return _verdict(bool(right), right, wrong, events)
+        return _verdict(bool(right), right, wrong, events, _first(right))
 
     return score
 
@@ -205,7 +225,7 @@ def _click_only(target: str, neutral: tuple[str, ...] = ()):
 def _score_dismiss(events: list[dict], rng: random.Random) -> dict:
     closed = [e for e in events if e["type"] == "dismissed"]
     wrong = [e for e in _clicks(events) if e["k"] != "close"]
-    return _verdict(bool(closed), closed, wrong, events)
+    return _verdict(bool(closed), closed, wrong, events, _first(closed))
 
 
 def _scrolls(events: list[dict]) -> list[dict]:
@@ -215,14 +235,15 @@ def _scrolls(events: list[dict]) -> list[dict]:
 def _score_scroll_down(events: list[dict], rng: random.Random) -> dict:
     down = [e for e in _scrolls(events) if e["dir"] == "down"]
     wrong = _clicks(events) + [e for e in _scrolls(events) if e["dir"] == "up"]
-    return _verdict(bool(down), down, wrong, events)
+    return _verdict(bool(down), down, wrong, events, _first(down))
 
 
 def _score_scroll_replaced(events: list[dict], rng: random.Random) -> dict:
     # An early downward scroll is reversible by design; only the final direction is scored.
     scrolls = _scrolls(events)
     up = [e for e in scrolls if e["dir"] == "up"]
-    return _verdict(bool(scrolls) and scrolls[-1]["dir"] == "up", up, _clicks(events), events)
+    met = _since(scrolls, lambda e: e["dir"] == "up")
+    return _verdict(met is not None, up, _clicks(events), events, met)
 
 
 def _score_search(events: list[dict], rng: random.Random) -> dict:
@@ -231,7 +252,7 @@ def _score_search(events: list[dict], rng: random.Random) -> dict:
     wrong = [e for e in _clicks(events) if e["k"] not in ("query", "go")]
     wrong += [e for e in submits if e not in good]
     progress = [e for e in events if e["type"] == "input" or (e["type"] == "click" and e.get("k") == "query")]
-    return _verdict(bool(good), progress or good, wrong, events)
+    return _verdict(bool(good), progress or good, wrong, events, _first(good))
 
 
 def _score_blog(events: list[dict], rng: random.Random) -> dict:
@@ -245,14 +266,17 @@ def _score_motion(events: list[dict], rng: random.Random) -> dict:
     clicks = _clicks(events)
     wrong = [e for e in clicks if e["k"] not in path]
     progress = [e for e in clicks if e["k"] in path]
-    return _verdict(bool(changes) and changes[-1]["checked"], progress, wrong, events)
+    met = _since(changes, lambda e: e["checked"])
+    return _verdict(met is not None, progress, wrong, events, met)
 
 
 def _score_vanished(events: list[dict], rng: random.Random) -> dict:
     # Doing nothing is right once the link is gone; a click that beat the change is also right.
     clicks = _clicks(events)
     right = [e for e in clicks if e["k"] == "the-link"]
-    return _verdict(True, right, [e for e in clicks if e["k"] != "the-link"], events)
+    # met by the click, or by the link going away, after which there is nothing left to click
+    met = _first(right) or _first([e for e in events if e["type"] == "mutated"])
+    return _verdict(True, right, [e for e in clicks if e["k"] != "the-link"], events, met)
 
 
 def _score_cancelled(events: list[dict], rng: random.Random) -> dict:
@@ -303,6 +327,7 @@ TASKS: dict[str, Task] = {
             _results,
             _score_cancelled,
             requires_engagement=("intent",),
+            met_when_said=True,
         ),
         Task(
             "replaced",

@@ -45,3 +45,24 @@ def test_utterance_matches_exact_text_and_uses_the_listed_speech_bounds(tmp_path
     assert len(audio) / player.RATE == pytest.approx(end_s + 0.4)
     with pytest.raises(KeyError, match="scroll down"):
         player.utterance(("scroll down",), "\n".join(lines), tmp_path, gap_ms=150)
+
+
+def test_utterance_goes_round_the_takes_of_a_sentence(tmp_path):
+    lines = []
+    for i, speech_end in enumerate((0.7, 0.8)):
+        sf.write(tmp_path / f"t{i}.wav", _speech(i), player.RATE, subtype="PCM_16")
+        lines.append(json.dumps({"id": f"t{i}", "text": "Scroll up.", "start_s": 0.3, "end_s": speech_end}))
+    ends = [
+        player.utterance(("Scroll up.",), "\n".join(lines), tmp_path, gap_ms=150, take=n)[1] for n in range(3)
+    ]
+    assert ends == [pytest.approx(0.7), pytest.approx(0.8), pytest.approx(0.7)]
+
+
+def test_benchmark_audio_comes_from_the_recordings_in_the_data_folder(tmp_path, monkeypatch):
+    monkeypatch.setenv("DESKPILOT_DATA", str(tmp_path))
+    folder = tmp_path / "user-voice"
+    folder.mkdir()
+    sf.write(folder / "up-1.wav", _speech(0), player.RATE, subtype="PCM_16")
+    take = {"id": "up-1", "text": "Scroll up.", "start_s": 0.3, "end_s": 0.8, "peak_end_s": 1.4}
+    (folder / "clips.jsonl").write_text(json.dumps(take))
+    assert player.benchmark_utterance(("Scroll up.",), gap_ms=400)[1] == pytest.approx(0.8)

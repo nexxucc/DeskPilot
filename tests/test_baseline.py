@@ -6,6 +6,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 from bench import baseline
+from deskpilot.state import FrameRef
 
 MS = 1_000_000
 
@@ -70,7 +71,8 @@ def parse(line):
 def make(answers):
     log, events, speech = [], [], Slot()
     element = NS(id="e1", role="button", name="Close", rect=NS(x=10, y=20, w=30, h=40))
-    frame = NS(width=1920, height=1080, jpeg=lambda: b"jpeg")
+    # A captured window that does not start at the screen's top-left.
+    frame = FrameRef(1920, 1080, None, lambda raw: b"jpeg", x=100, y=50)
 
     async def capture():
         return NS(elements=(element,), frame=frame)
@@ -145,7 +147,7 @@ async def test_b0_opens_a_new_connection_per_call_and_always_sends_the_image():
     calls = [e for e in log if e[0] == "call"]
     assert [c[2] for c in calls] == [True, True]
     assert "connect" not in log and log.count("close") == 3
-    assert ("move", 960, 540) in log and ("scroll", 0, 3) in log
+    assert ("move", 1060, 590) in log and ("scroll", 0, 3) in log
 
 
 async def test_nothing_runs_from_an_unfinished_line_or_after_a_bad_target():
@@ -158,6 +160,21 @@ async def test_nothing_runs_from_an_unfinished_line_or_after_a_bad_target():
     await run_until_idle(parts, quick(baseline.B1))
     assert not [e for e in log if e[0] in ("move", "click")]
     assert any(e.get("reason") == "unknown_target" for _, e in events)
+
+
+async def test_click_xy_goes_from_picture_pixels_to_the_screen():
+    parts, log, events = make(["click_xy 640 360\n", "done\n"])
+    parse_line = parts.parse_line
+    parts.parse_line = lambda line: (
+        NS(verb="click_xy", args=(640, 360), target=None, line=line)
+        if line.startswith("click_xy")
+        else parse_line(line)
+    )
+    parts.speech.put(intent())
+    await run_until_idle(parts, quick(baseline.B1))
+    assert ("move", 1060, 590) in log
+    waits = [e["encode_wait_ms"] for ev, e in events if ev == "call_start"]
+    assert waits[0] >= 0 and waits[1] is None  # the follow-up call sends no picture
 
 
 async def test_wait_asks_again_with_an_image_and_the_call_limit_holds():

@@ -131,3 +131,14 @@ def test_page_clock_conversion():
         pass
     else:
         raise AssertionError("drifted run accepted")
+
+
+def test_the_goal_is_met_by_the_event_that_completes_it():
+    def scroll(t, way):
+        return {"type": "scroll", "dir": way, "t_ms": t}
+
+    assert tasks.score("scroll-down", 0, [scroll(1, "down"), scroll(2, "down")])["met_t_ms"] == 1
+    events = [scroll(1, "down"), scroll(2, "up"), scroll(3, "up")]
+    assert tasks.score("replaced", 0, events)["met_t_ms"] == 2
+    gone = {"type": "mutated", "t_ms": 5}
+    assert tasks.score("vanished", 0, [gone])["met_t_ms"] == 5

@@ -96,12 +96,17 @@ class Placement:
     blocked: bool = False  # another window covers the whole workspace
 
 
+def _workspace(ref: dict | None) -> str | None:
+    """A key every kind of workspace has (a special one has no "id"). None for "no workspace shown"."""
+    return (ref or {}).get("address") or (ref or {}).get("name") or None
+
+
 def place(clients: list, monitors: list, active: dict, pid: int, view: dict) -> Placement | None:
     """None if the page's window is not on a visible workspace."""
     monitor_by_id = {m["id"]: m for m in monitors}
-    shown = {m["activeWorkspace"]["id"] for m in monitors}
-    shown |= {m["specialWorkspace"]["id"] for m in monitors if m.get("specialWorkspace", {}).get("id")}
-    visible = [c for c in clients if c["workspace"]["id"] in shown and not c.get("hidden")]
+    overlays = {_workspace(m.get("specialWorkspace")) for m in monitors} - {None}
+    shown = overlays | {_workspace(m["activeWorkspace"]) for m in monitors}
+    visible = [c for c in clients if _workspace(c["workspace"]) in shown and not c.get("hidden")]
     mine = [c for c in visible if c["pid"] == pid and c["title"].startswith(view["title"])]
     if not mine:
         return None
@@ -111,14 +116,14 @@ def place(clients: list, monitors: list, active: dict, pid: int, view: dict) -> 
     x = window["at"][0] * scale + (window["size"][0] * scale - width) / 2
     y = window["at"][1] * scale + window["size"][1] * scale - height
     others = [c for c in visible if c["address"] != window["address"]]
-    here = window["workspace"]["id"]
-    special = {m.get("specialWorkspace", {}).get("id") for m in monitors} - {0, None, here}
+    here = _workspace(window["workspace"])
+    special = overlays - {here}
     # fullscreen or maximised beside it, or anything on a special workspace shown over it
-    blocked = any(c.get("fullscreen") and c["workspace"]["id"] == here for c in others)
+    blocked = any(c.get("fullscreen") and _workspace(c["workspace"]) == here for c in others)
     above = tuple(
         Rect(*(round(v * scale) for v in (*c["at"], *c["size"])))
         for c in others
-        if c.get("floating") or c["workspace"]["id"] in special
+        if c.get("floating") or _workspace(c["workspace"]) in special
     )
     frame = Rect(*(round(v * scale) for v in (*window["at"], *window["size"])))
     focused = active.get("address") == window["address"]

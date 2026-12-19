@@ -129,6 +129,7 @@ class Intent:
     relation: Relation
     t_onset_ns: int
     t_last_speech_ns: int
+    ready: bool = False  # still speaking, but the text so far is worth asking about
 
 
 @dataclass(frozen=True)

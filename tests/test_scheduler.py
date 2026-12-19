@@ -111,10 +111,12 @@ class Rig:
         self.clock.t = end
         await self.settle()
 
-    def say(self, text="click ok", state="FINAL", relation="new", goal=1, bump=True):
+    def say(self, text="click ok", state="FINAL", relation="new", goal=1, bump=True, ready=False, onset=None):
         self.rev += bump
         now = self.clock.t
-        self.intents.put(Intent(self.rev, goal, text, state, relation, now, now))
+        self.intents.put(
+            Intent(self.rev, goal, text, state, relation, now if onset is None else onset, now, ready)
+        )
 
     def screen(self, settled=False, sendable=True):
         self.seq += 1
@@ -638,3 +640,107 @@ async def test_a_point_from_a_call_without_its_picture_is_not_clicked(rig):
 
 def test_the_prompt_has_examples_and_no_placeholders():
     assert "click e12" in SYSTEM and "exactly as listed" in SYSTEM and "<" not in SYSTEM
+
+
+async def test_ready_partial_calls_at_once_and_keeps_the_call_at_stable(rig):
+    rig.say("scroll down", state="SPEAKING", ready=True)
+    await rig.advance(0)
+    assert rig.triggers() == ["early"]
+    await rig.answer("scroll down\ndone\n")
+    await rig.advance(100)
+    assert rig.executor.commands == [] and rig.scheduler.goal.active
+    rig.say("scroll down", state="STABLE", bump=False)
+    await rig.advance(0)
+    assert [c.args[0] for c in rig.executor.commands] == ["down"]
+    assert rig.calls == 1 and rig.scheduler.wasted_calls == 0 and not rig.scheduler.goal.active
+
+
+@pytest.mark.parametrize("finished", [True, False])
+async def test_correction_after_a_ready_partial_scrolls_only_the_corrected_way(rig, finished):
+    rig.say("scroll down", state="SPEAKING", ready=True)
+    await rig.advance(0)
+    await rig.answer("scroll down\ndone\n", end=finished)
+    await rig.advance(300)
+    rig.say("scroll down no scroll up", state="STABLE", relation="replaces", goal=2)
+    await rig.advance(0)
+    assert rig.calls == 2
+    await rig.answer("scroll up\ndone\n")
+    assert [c.args[0] for c in rig.executor.commands] == ["up"]
+    assert rig.scheduler.wasted_calls == 1
+    assert [e["outcome"] for ev, e in rig.events if ev == "guard"] == ["wasted"]
+
+
+@pytest.mark.parametrize("rig", [{"early_start": False}], indirect=True)
+async def test_with_early_start_off_ready_changes_nothing(rig):
+    rig.say("scroll down", state="SPEAKING", ready=True)
+    await rig.advance(149)
+    assert rig.calls == 0
+    await rig.advance(1)
+    assert rig.triggers() == ["a"]
+    await rig.answer("scroll down\ndone\n")
+    assert [c.args[0] for c in rig.executor.commands] == ["down"]  # a scroll does not wait
+
+
+async def test_new_case_and_punctuation_keep_the_call(rig):
+    rig.say("click ok", state="STABLE")
+    await rig.advance(0)
+    rig.say("Click OK.", bump=False)  # FINAL, spelled differently, same rev
+    await rig.advance(0)
+    await rig.answer("click e1\ndone\n")
+    assert rig.calls == 1 and len(rig.executor.commands) == 1
+    assert rig.scheduler.wasted_calls == 0
+
+
+async def test_one_early_call_per_utterance_and_the_other_is_kept_for_stable(rig):
+    onset = rig.clock.t
+    rig.say("open the", state="SPEAKING", ready=True, onset=onset)
+    await rig.advance(300)
+    rig.say("open the drafts", state="SPEAKING", relation="extends", ready=True, onset=onset)
+    await rig.advance(1000)  # neither `ready` nor silence spends the second call
+    assert rig.triggers() == ["early"]
+    rig.say("open the drafts", state="STABLE", bump=False, onset=onset)
+    await rig.advance(0)
+    assert rig.triggers() == ["early", "a"]
+    assert rig.scheduler.wasted_calls == 1
+
+
+async def test_a_ready_partial_does_not_take_the_last_call_before_final(rig):
+    onset = rig.clock.t
+    rig.say("open", state="SPEAKING", onset=onset)
+    await rig.advance(400)  # called on silence
+    rig.say("open the drafts", state="SPEAKING", relation="extends", ready=True, onset=onset)
+    await rig.advance(0)
+    assert rig.triggers() == ["a"]
+
+
+async def _ask(rig):
+    rig.executor.outcomes = [("needs_confirm", "irreversible")]
+    rig.say("click send")
+    await rig.advance(0)
+    await rig.answer("click e1\n")
+    await rig.advance(1000)
+
+
+async def test_a_ready_guess_does_not_drop_the_question(rig):
+    await _ask(rig)
+    rig.say("the", state="SPEAKING", goal=2, ready=True)
+    await rig.advance(500)
+    rig.say("", state="IDLE", goal=2)  # the whole transcript did not bear it out
+    await rig.advance(500)
+    assert rig.calls == 1 and len(rig.executor.commands) == 1
+    rig.say("yes", goal=3)
+    await rig.advance(0)
+    assert [c.confirmed for c in rig.executor.commands] == [False, True]
+
+
+async def test_a_ready_yes_confirms_only_once_the_utterance_is_final(rig):
+    await _ask(rig)
+    onset = rig.clock.t
+    rig.say("yes", state="SPEAKING", goal=2, ready=True, onset=onset)
+    await rig.advance(500)
+    rig.say("yes", state="STABLE", goal=2, bump=False, onset=onset)
+    await rig.advance(500)
+    assert len(rig.executor.commands) == 1 and rig.calls == 1
+    rig.say("yes", goal=2, bump=False, onset=onset)
+    await rig.advance(0)
+    assert [c.confirmed for c in rig.executor.commands] == [False, True] and rig.calls == 1

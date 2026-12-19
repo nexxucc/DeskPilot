@@ -39,6 +39,7 @@ ONE_SCROLL = re.compile(
 @dataclass(frozen=True)
 class Config:
     silence_ms: int = 150  # a partial is enough after this much silence
+    early_start: bool = True  # one call per utterance on a `ready` partial, held until STABLE
     max_calls_before_final: int = 2
     max_retry_after_ms: int = 3_000  # a longer wait is not worth retrying
     max_limit_wait_ms: int = 25_000  # for the per-minute limit, which is worth waiting out
@@ -103,6 +104,8 @@ class _Turn:
     with_image: bool
     text: str  # the instruction the model was given
     fallback: str | None = None  # why this call is not the one that was meant
+    early: bool = False  # asked about a `ready` partial that is not STABLE yet: nothing runs
+    pre_final: bool = False  # started before the utterance was complete
     queue: deque = field(default_factory=deque)
     streaming: bool = True
     closed: bool = False  # nothing more from this call may run
@@ -138,6 +141,8 @@ class Scheduler:
 
         self.gen = 0
         self.goal = _Goal()
+        self._early_onset_ns: int | None = None  # the utterance that has had its early call
+        self.wasted_calls = 0  # discarded unused because the text went on
         self._rev = -1
         self._trigger: str | None = None
         self._t_trigger_ns = 0  # when the event behind triggers b and d happened
@@ -196,6 +201,8 @@ class Scheduler:
             self._new_rev(intent)
         if intent.state in ("FINAL", "IDLE"):
             self.goal.final = True
+        if intent.state != "SPEAKING" and self._turn and self._turn.rev == intent.rev:
+            self._turn.early = False  # the text it was asked about is the whole of it
         if self._pending:
             self._check_confirmation(intent)
 
@@ -205,8 +212,12 @@ class Scheduler:
         if intent.rev == pending.command.rev:
             return  # still the utterance that asked for it
         text = normalise(intent.text)
-        could_answer = any(a == text or a.startswith(f"{text} ") for a in YES | NO) or not text
-        if intent.relation == "cancels" or intent.t_onset_ns > pending.expires_ns or not could_answer:
+        if intent.relation == "cancels" or intent.t_onset_ns > pending.expires_ns:
+            self._pending = None
+            return
+        if intent.state == "SPEAKING" or not text:  # a guess from partials, or one taken back
+            return
+        if not any(a == text or a.startswith(f"{text} ") for a in YES | NO):
             self._pending = None
         elif intent.state in ("FINAL", "IDLE"):
             self._pending = None
@@ -239,6 +250,7 @@ class Scheduler:
             confirmed=True,
         )
         turn = replace(pending.turn, gen=self.gen, rev=intent.rev, goal=intent.goal, t_start_ns=now)
+        turn.early = turn.pre_final = False
         turn.queue = deque([(command, pending.description)])
         turn.streaming = turn.closed = turn.unparsed = False
         turn.executed, turn.error = 0, None
@@ -247,6 +259,7 @@ class Scheduler:
 
     def _new_rev(self, intent: Intent) -> None:
         self._rev = intent.rev
+        self._count_wasted()
         if intent.goal != self.goal.number:
             self.goal = _Goal(number=intent.goal)
         self._cancel()
@@ -256,6 +269,14 @@ class Scheduler:
         self.goal.retried = False
         self.goal.instruction = None
         self._trigger = "a" if wanted else None
+
+    def _count_wasted(self) -> None:
+        turn = self._turn
+        if not turn or not turn.pre_final or turn.executed or turn.error or self._pending:
+            return
+        turn.pre_final = False  # once per call
+        self.wasted_calls += 1
+        self.emit("guard", gen=turn.gen, rev=turn.rev, outcome="wasted", reason="text_changed")
 
     def _cancel(self) -> None:
         """The intent changed: nothing from earlier calls may run."""
@@ -280,6 +301,9 @@ class Scheduler:
             return None
         now = self.clock.now_ns()
         cfg = self.config
+        intent = self.intents.get()
+        if intent.state == "SPEAKING" and intent.t_onset_ns == self._early_onset_ns:
+            return None  # the other call before FINAL is kept for STABLE
         if not self.goal.final and self.goal.calls >= cfg.max_calls_before_final:
             return None  # the rest of the sentence is worth more than another guess
         due = self._due_ns(snapshot, now)
@@ -308,7 +332,9 @@ class Scheduler:
         cfg = self.config
         if self._trigger == "a":
             intent = self.intents.get()
-            if intent.state in ("STABLE", "FINAL"):
+            # `ready` never takes the last call before FINAL
+            early = cfg.early_start and intent.ready and self.goal.calls < cfg.max_calls_before_final - 1
+            if intent.state in ("STABLE", "FINAL") or early:
                 return now
             return intent.t_last_speech_ns + cfg.silence_ms * MS
         if self._trigger == "b":
@@ -339,6 +365,14 @@ class Scheduler:
         self.gen += 1
         text = self.goal.instruction or intent.text
         turn = _Turn(self.gen, snapshot, intent.rev, intent.goal, now, with_image, text, fallback=fallback)
+        turn.pre_final = not self.goal.final
+        turn.early = self.config.early_start and intent.ready and intent.state == "SPEAKING"
+        if turn.early:
+            self._early_onset_ns = intent.t_onset_ns
+        # "early": without `ready` this call would not have been made yet
+        quiet_ns = intent.t_last_speech_ns + self.config.silence_ms * MS
+        if trigger == "a" and turn.early and now < quiet_ns:
+            trigger = "early"
         self.on_call(snapshot)
         self._turn = turn
         history = list(self.goal.history)
@@ -498,11 +532,16 @@ class Scheduler:
 
     async def _run_next(self, turn: _Turn) -> None:
         command, description = turn.queue[0]
+        version = self.intents.version
+        if turn.early:  # the sentence may go on: not even a scroll, and no "done", until it is STABLE
+            self._sync_intent()
+            if turn.early:
+                await self._intent_after(version, turn)
+                return
         if command.verb in CONTROL:
             turn.queue.popleft()
             self._control(turn, command.verb)
             return
-        version = self.intents.version
         self._sync_intent()  # a new rev must cancel before anything is sent
         if turn.closed:
             return
@@ -532,9 +571,7 @@ class Scheduler:
         if turn.closed:
             return
         if receipt.outcome == "held":  # try again when the intent changes
-            while not turn.closed and self.intents.version <= version:
-                self._work.clear()
-                await self._work.wait()
+            await self._intent_after(version, turn)
             return
         turn.queue.popleft()
         if receipt.outcome == "executed":
@@ -555,6 +592,12 @@ class Scheduler:
         else:
             self._fail(reason)
         self._wake.set()
+
+    async def _intent_after(self, version: int, turn: _Turn) -> None:
+        """Wait for a newer intent, or for the call to be given up."""
+        while not turn.closed and self.intents.version <= version:
+            self._work.clear()
+            await self._work.wait()
 
     def _repeats_scroll(self, turn: _Turn, command: Command) -> bool:
         """A later call asking again for the scroll that already was the whole instruction."""

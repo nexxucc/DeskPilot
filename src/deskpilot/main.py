@@ -164,22 +164,26 @@ def stop_browser(process: subprocess.Popen) -> None:
 @contextlib.asynccontextmanager
 async def real_screen(port: int = DEMO_PORT, on_kill: Callable[[], None] | None = None):
     """Window capture, DevTools elements, virtual pointer and keyboard, takeover watch."""
-    from deskpilot.execute.input import TakeoverMonitor, UInputDevice
+    from deskpilot.execute.input import TakeoverMonitor, UInputDevice, screen_size
     from deskpilot.observe.capture import ScreenCapture
     from deskpilot.observe.elements_cdp import CdpElements
 
+    size = await screen_size()  # first: an unsupported layout stops before anything is started
     elements, capture = CdpElements(port), ScreenCapture()
     takeover = TakeoverMonitor(on_kill=on_kill)
     device = None
     try:
         takeover.start()
-        device = UInputDevice()
+        device = UInputDevice(*size)
         print("Share prompt: pick the DEMO BROWSER window.", file=sys.stderr, flush=True)
         await capture.start()
         proof = WindowProof(capture, elements)
         await capture.next_frame()
         if not await proof.prove():
-            raise RuntimeError("the shared window is not the demo browser: nothing may be sent")
+            raise RuntimeError(
+                "the shared window is not the demo browser: nothing may be sent "
+                "(if it shows a start page or a dialog, answer it and start again)"
+            )
         yield Screen(elements, capture, device, takeover, device, proof)
     finally:
         takeover.close()
@@ -243,6 +247,7 @@ async def _until_done(
 
 async def _main(args: argparse.Namespace) -> None:
     from deskpilot.execute.input import Opener
+    from deskpilot.observe.elements_cdp import open_in_front
 
     task = asyncio.current_task()
     browser = launch_demo_browser(args.url, args.port) if args.launch_browser else None
@@ -251,6 +256,8 @@ async def _main(args: argparse.Namespace) -> None:
         with Tracer(trace, "session") as tracer:
             model = ModelClient(base_url=args.replay)
             try:
+                if browser:
+                    await open_in_front(args.port, args.url)
                 async with real_screen(args.port, on_kill=task.cancel) as screen:
                     await model.connect()
                     intents = Slot()
@@ -282,7 +289,12 @@ def main() -> None:
     parser.add_argument("--voice", action="store_true", help="listen on the microphone")
     parser.add_argument("--replay", help="base URL of a replay server instead of the live model")
     parser.add_argument("--trace", type=Path)
-    asyncio.run(_main(parser.parse_args()))
+    from deskpilot.execute.input import UnsupportedScreen
+
+    try:
+        asyncio.run(_main(parser.parse_args()))
+    except UnsupportedScreen as error:
+        sys.exit(f"deskpilot: {error}")
 
 
 if __name__ == "__main__":

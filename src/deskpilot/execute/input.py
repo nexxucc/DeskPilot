@@ -69,6 +69,24 @@ def combo_keys(combo: str) -> list[int]:
     return codes
 
 
+class UnsupportedScreen(RuntimeError):
+    """A screen layout on which a click could land somewhere else than intended."""
+
+
+async def screen_size(query: Callable[[str], Awaitable] = hypr.query) -> tuple[int, int]:
+    """Size of the one screen, for `UInputDevice`. Positions are only right on a single unscaled,
+    unrotated monitor at the origin, so anything else is refused."""
+    monitors = await query("monitors")
+    if len(monitors) != 1:
+        raise UnsupportedScreen(f"exactly one monitor is supported, found {len(monitors)}")
+    monitor = monitors[0]
+    if monitor["scale"] != 1:
+        raise UnsupportedScreen(f"only scale 1 is supported, the monitor has {monitor['scale']}")
+    if monitor.get("transform") or monitor.get("x") or monitor.get("y"):
+        raise UnsupportedScreen("a rotated or offset monitor is not supported")
+    return monitor["width"], monitor["height"]
+
+
 class UInputDevice:
     """Implements `state.InputDevice`."""
 

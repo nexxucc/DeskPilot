@@ -2,7 +2,15 @@ import evdev
 import pytest
 from evdev import ecodes as E
 
-from deskpilot.execute.input import Opener, TakeoverMonitor, UInputDevice, char_keys, combo_keys
+from deskpilot.execute.input import (
+    Opener,
+    TakeoverMonitor,
+    UInputDevice,
+    UnsupportedScreen,
+    char_keys,
+    combo_keys,
+    screen_size,
+)
 
 
 class FakeUInput:
@@ -129,3 +137,27 @@ async def test_opener_allows_only_listed_apps_and_web_addresses():
     with pytest.raises(ValueError):
         await opener.open_app("terminal")
     assert seen == ["https://example.org/a"]
+
+
+MONITOR = {"width": 2560, "height": 1440, "scale": 1.0, "transform": 0, "x": 0, "y": 0}
+
+
+def monitors(*found):
+    async def query(_):
+        return list(found)
+
+    return query
+
+
+async def test_screen_size_comes_from_the_compositor():
+    assert await screen_size(monitors(MONITOR)) == (2560, 1440)
+
+
+@pytest.mark.parametrize(
+    "found",
+    [(), (MONITOR, MONITOR), (MONITOR | {"scale": 1.5},), (MONITOR | {"transform": 1},),
+     (MONITOR | {"x": 1920},)],
+)  # fmt: skip
+async def test_a_layout_where_clicks_could_miss_is_refused(found):
+    with pytest.raises(UnsupportedScreen):
+        await screen_size(monitors(*found))

@@ -84,6 +84,41 @@ def _get_json(port: int, path: str) -> Any:
         return json.load(response)
 
 
+# pages a new profile shows in place of the address it was started with
+START_PAGES = ("chrome://brave-origin-startup", "chrome://welcome", "brave://welcome")
+
+
+async def open_in_front(port: int, url: str, timeout_s: float = 15.0, settle_s: float = 1.0) -> bool:
+    """If a just started browser shows its start page, open `url` in a tab in front of it.
+
+    The start page stays open behind, for the person to answer: nothing is chosen for them.
+    True if a tab was opened."""
+
+    async def pages() -> list[str]:
+        targets = await asyncio.to_thread(_get_json, port, "/json/list")
+        return [t["url"] for t in targets if t["type"] == "page"]
+
+    async with asyncio.timeout(timeout_s):
+        while True:
+            try:
+                if await pages():
+                    break
+            except (OSError, ValueError):  # not listening yet
+                pass
+            await asyncio.sleep(0.1)
+    await asyncio.sleep(settle_s)  # the start page takes the first tab's place a moment later
+    if not any(page.startswith(START_PAGES) for page in await pages()):
+        return False
+    version = await asyncio.to_thread(_get_json, port, "/json/version")
+    session = await CdpSession.open(version["webSocketDebuggerUrl"])
+    try:
+        tab = (await session.call("Target.createTarget", url=url))["targetId"]
+        await session.call("Target.activateTarget", targetId=tab)
+    finally:
+        await session.close()
+    return True
+
+
 @dataclass(frozen=True)
 class Placement:
     """Where the page viewport is on screen, and what of it other windows hide."""

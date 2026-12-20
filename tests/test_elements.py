@@ -13,6 +13,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
+from deskpilot.observe import elements_cdp
 from deskpilot.observe.elements_cdp import CdpElements, Placement, place
 from deskpilot.observe.privacy import COLOURS, GRID, shows_pattern
 from deskpilot.state import Rect
@@ -245,3 +246,36 @@ async def test_the_drawn_pattern_is_what_the_check_looks_for(browser):
     assert shows_pattern(await shot(), page, cells)  # although the page styles every div
     await browser.clear_pattern()
     assert not shows_pattern(await shot(), page, cells)
+
+
+@pytest.mark.parametrize(
+    "first_tab, opened",
+    [("chrome://brave-origin-startup/", True), ("https://example.test/", False)],
+)
+async def test_the_address_is_opened_in_front_of_a_start_page_only(monkeypatch, first_tab, opened):
+    calls = []
+
+    class Session:
+        async def call(self, method, **params):
+            calls.append((method, params))
+            return {"targetId": "t1"}
+
+        async def close(self):
+            pass
+
+    async def open_session(url):
+        return Session()
+
+    def get_json(port, path):
+        if path == "/json/version":
+            return {"webSocketDebuggerUrl": "ws://browser"}
+        return [{"type": "page", "url": first_tab}]
+
+    monkeypatch.setattr(elements_cdp, "_get_json", get_json)
+    monkeypatch.setattr(elements_cdp.CdpSession, "open", open_session)
+    assert await elements_cdp.open_in_front(1, "https://page.test/", settle_s=0) is opened
+    expected = [
+        ("Target.createTarget", {"url": "https://page.test/"}),
+        ("Target.activateTarget", {"targetId": "t1"}),
+    ]
+    assert calls == (expected if opened else [])

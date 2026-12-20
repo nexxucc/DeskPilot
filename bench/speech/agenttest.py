@@ -95,12 +95,19 @@ class Session:
     async def start_goal(self) -> int | None:
         """Speak the task and wait until it is acting. Returns its goal number."""
         audio, end_s = player.benchmark_utterance((GOAL,), 0, 0)
-        for _ in range(2):
+        for _ in range(3):
             mark = len(self.events)
-            await asyncio.to_thread(self.mic.play, audio, end_s)
+            # a task still running from the clip before is not the one asked for now
+            before = max((e.get("goal", 0) for e in self.events), default=0)
+            try:
+                await asyncio.to_thread(self.mic.play, audio, end_s)
+            except RuntimeError:  # the sentence did not come through whole
+                await asyncio.sleep(0.5)
+                continue
             deadline = time.monotonic() + 8
             while time.monotonic() < deadline:
                 acted = self.after(mark, "action")
+                acted = [e for e in acted if e["goal"] > before]
                 if len(acted) >= STEPS_BEFORE and acted[-1]["goal"] == acted[-STEPS_BEFORE]["goal"]:
                     return acted[-1]["goal"]
                 await asyncio.sleep(0.05)

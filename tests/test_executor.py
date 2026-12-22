@@ -6,7 +6,7 @@ import pytest
 from deskpilot.execute.executor import Executor
 from deskpilot.execute.guards import MS, SentFrames
 from deskpilot.execute.risk import classify
-from deskpilot.infer.scheduler import Scheduler
+from deskpilot.infer.scheduler import Config, Scheduler
 from deskpilot.state import Command, Element, FrameRef, Intent, Located, Rect, Slot, Snapshot
 
 
@@ -79,7 +79,8 @@ class Device:
 
 
 class World:
-    def __init__(self, elements=ALL):
+    def __init__(self, elements=ALL, windows=None, window_id=""):
+        self.window_id = window_id
         self.t = 10_000 * MS
         self.intents, self.snapshots, self.frames = Slot(), Slot(), SentFrames()
         self.provider = Provider()
@@ -97,6 +98,7 @@ class World:
             match_patch=self.match,
             emit=lambda ev, t_ns=None, **extra: self.events.append((ev, extra)),
             clock=lambda: self.t,
+            windows=windows,
         )
         self.screen(1, elements)
         self.say()
@@ -109,7 +111,9 @@ class World:
 
     def screen(self, seq, elements=ALL):
         frame = FrameRef(1920, 1080, None, lambda raw: b"jpeg")
-        snapshot = Snapshot(seq, self.t, frame, elements, "w", "browser", True, sendable=True)
+        snapshot = Snapshot(
+            seq, self.t, frame, elements, "w", "browser", True, sendable=True, window_id=self.window_id
+        )
         self.snapshots.put(snapshot)
         if seq == 1:
             self.frames.add(snapshot)
@@ -402,6 +406,15 @@ def test_names_that_do_not_ask(role, name):
     assert classify("click", (), element("x", name, role), None, ()) == "normal"
 
 
+async def test_a_key_is_not_sent_while_the_front_window_is_not_ours():
+    w = World()
+    assert await w.run("key", None, ("ctrl+l",)) == ("executed", "")
+    frame = FrameRef(1920, 1080, None, lambda raw: b"jpeg")
+    w.snapshots.put(Snapshot(2, w.t, frame, (), "other", "desktop", True, sendable=False))
+    assert await w.run("key", None, ("ctrl+l",), id=2) == ("dropped", "gone")
+    assert w.inputs == [("key", "ctrl+l")]
+
+
 # --- with the scheduler ---
 
 
@@ -424,7 +437,9 @@ async def with_scheduler(*answers):
     w = World()
     w.intents = w.executor.intents = Slot()
     model = Model(*answers)
-    scheduler = Scheduler(w.intents, w.snapshots, model, w.executor, on_call=w.frames.add)
+    scheduler = Scheduler(
+        w.intents, w.snapshots, model, w.executor, on_call=w.frames.add, config=Config(regret_ms=0)
+    )
     scheduler.clock.now_ns = lambda: w.t
     return w, model, asyncio.create_task(scheduler.run())
 
@@ -586,3 +601,54 @@ async def test_the_risk_of_a_point_is_read_from_the_picture_not_from_where_the_w
     w.matched = (220, 110)  # the Send button, in the frame
     assert (await w.run("click_xy", None, (700, 700)))[0] == "needs_confirm"
     assert w.inputs == []
+
+
+class Guard:
+    def __init__(self, answer=None):
+        self.answer, self.calls = answer, []
+
+    async def reason(self, window_id, x, y):
+        self.calls.append((window_id, x, y))
+        return self.answer
+
+    async def active_reason(self, window_id):
+        self.calls.append((window_id,))
+        return self.answer
+
+
+async def test_window_guard_is_asked_with_the_point_just_before_input():
+    guard = Guard()
+    w = World(windows=guard, window_id="abc")
+    assert await w.run() == ("executed", "")
+    assert guard.calls[0][0] == "abc" and len(guard.calls[0]) == 3 and w.inputs
+
+
+@pytest.mark.parametrize("reason", ["gone", "covered"])
+async def test_window_guard_drops_before_any_input_and_ends_the_call(reason):
+    w = World(windows=Guard(reason), window_id="abc")
+    assert await w.run() == ("dropped", reason)
+    assert not w.inputs
+    assert await w.run(id=2, target="e1") == ("dropped", "superseded")
+
+
+async def test_keys_need_the_snapshot_window_to_be_active():
+    guard = Guard("covered")
+    w = World(windows=guard, window_id="abc")
+    assert await w.run("key", target=None, args=("ctrl+l",)) == ("dropped", "covered")
+    assert guard.calls == [("abc",)] and not w.inputs
+
+
+async def test_snapshot_without_a_window_id_is_not_asked():
+    guard = Guard("gone")
+    w = World(windows=guard)
+    assert await w.run() == ("executed", "")
+    assert guard.calls == []
+
+
+async def test_a_target_drop_says_what_it_was_checked_against_without_titles():
+    w = World()
+    assert await w.run(target="e99") == ("dropped", "gone")
+    guard = next(extra for ev, extra in w.events if ev == "guard" and extra["reason"] == "gone")
+    assert guard["target"] == "e99" and guard["why"] == "not_listed" and guard["in_then"] is False
+    assert guard["verb"] == "click" and guard["listed_then"] == len(guard["ids_then"])
+    assert all(isinstance(i, str) and i.startswith(("e", "a")) for i in guard["ids_then"])

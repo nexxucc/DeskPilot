@@ -34,3 +34,29 @@ def test_recorded_sentence_becomes_stable_then_final():
     final = next(intent for intent in out if intent.state == "FINAL")
     assert final.text.lower().strip(".") == "scroll down"
     assert "STABLE" in [intent.state for intent in out]
+
+
+def test_a_partial_decode_waiting_in_the_queue_is_dropped_when_the_pause_comes():
+    from concurrent.futures import Future
+
+    class Waiting:
+        """A pool that never runs anything: every job stays queued."""
+
+        def __init__(self):
+            self.jobs = []
+
+        def submit(self, fn, *args):
+            job = Future()
+            self.jobs.append(job)
+            return job
+
+    pool, speech = Waiting(), [True]
+    listener = Listener(lambda block: speech[0], lambda audio: "", pool)
+    block = np.zeros(BLOCK, np.float32)
+    for i in range(20):  # 0.64 s of speech: a partial is queued
+        listener.feed(block, i)
+    assert len(pool.jobs) == 1 and not pool.jobs[0].cancelled()
+    speech[0] = False
+    listener.feed(block, 21)
+    assert pool.jobs[0].cancelled() and len(pool.jobs) == 2  # the pause's decode is the only one left
+    assert [kind for _, _, kind in listener._jobs] == ["pause"]

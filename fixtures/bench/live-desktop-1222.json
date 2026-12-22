@@ -1,0 +1,374 @@
+{
+ "note": "Live desktop runs on the user's clips, real model, mains, 1 take per cell. Redone runs (429, clip not found) show only the final try. No live data after this.",
+ "calls_used": "1222c about 26, 1222d 19",
+ "causes": {
+  "files-open": "the model answers none after one list: the folders sit inside Projects and it does not open Projects first; same for all 3 systems (model/prompt)",
+  "files-moved": "same as files-open: the model answers none on a two-step folder path; same for all 3 systems",
+  "calc-cell": "typed value not committed (cell A1 stays empty); cause not found. Take 1: ours held Return as needs_confirm, B1 typed without Return, B0 typed into the Name Box. 1222d: ours and B1 clicked and typed 42 into cell A1 and it stayed empty; B0 typed into the Name Box (listed as text 'text')",
+  "calc-times": "B0 and B1: the recogniser heard 'twenty times nine' for 'twelve times nine', so the answer was 2 away from correct (speech error, not the model); ours was right",
+  "calc-covered": "B0 and B1: after the model answered they clicked the 4 listed screen positions without checking the target, while a window covered the calculator, so the clicks landed on the covering window and the display stayed empty (0 wrong, 0 success); ours saw the cover, dropped the click, asked again and succeeded",
+  "kitty-type": "1222c: judged fail only because the recogniser wrote 'Hello World' with capitals; with the lower-case reader the same states are success (no latency kept for that take; the 1222d numbers are the timed ones)"
+ },
+ "runs": [
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "calc-covered",
+   "system": "ours",
+   "outcome": "success",
+   "speech_end_to_effect_ms": 3474,
+   "calls": 2,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "calc-covered",
+   "system": "B1",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "calc-covered",
+   "system": "B0",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "files-open",
+   "system": "B1",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "files-open",
+   "system": "B0",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "files-open",
+   "system": "ours",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "switch-back",
+   "system": "B1",
+   "outcome": "success",
+   "speech_end_to_effect_ms": 2384,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "switch-back",
+   "system": "ours",
+   "outcome": "success",
+   "speech_end_to_effect_ms": 2166,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "switch-back",
+   "system": "B0",
+   "outcome": "success",
+   "speech_end_to_effect_ms": 3071,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "files-moved",
+   "system": "ours",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "files-moved",
+   "system": "B0",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "files-moved",
+   "system": "B1",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "calc-cell",
+   "system": "B1",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "calc-cell",
+   "system": "B0",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "calc-cell",
+   "system": "ours",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "kitty-type",
+   "system": "ours",
+   "outcome": "success (re-judged lower-case)",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "kitty-type",
+   "system": "B1",
+   "outcome": "success (re-judged lower-case)",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "kitty-type",
+   "system": "B0",
+   "outcome": "success (re-judged lower-case)",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "calc-times",
+   "system": "B1",
+   "outcome": "fail",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 2,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "calc-times",
+   "system": "ours",
+   "outcome": "success",
+   "speech_end_to_effect_ms": 1823,
+   "calls": 2,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "calc-times",
+   "system": "B0",
+   "outcome": "fail",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 2,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "open-calculator",
+   "system": "ours",
+   "outcome": "success",
+   "speech_end_to_effect_ms": 3540,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "open-calculator",
+   "system": "B1",
+   "outcome": "success",
+   "speech_end_to_effect_ms": 3911,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222c (take 1, no nice, bench 7018c88)",
+   "task": "open-calculator",
+   "system": "B0",
+   "outcome": "success",
+   "speech_end_to_effect_ms": 4260,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222d (nice 10, bench 8661d84)",
+   "task": "files-open",
+   "system": "B0",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222d (nice 10, bench 8661d84)",
+   "task": "files-open",
+   "system": "B1",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222d (nice 10, bench 8661d84)",
+   "task": "files-open",
+   "system": "ours",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 2,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222d (nice 10, bench 8661d84)",
+   "task": "files-moved",
+   "system": "B0",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222d (nice 10, bench 8661d84)",
+   "task": "files-moved",
+   "system": "ours",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222d (nice 10, bench 8661d84)",
+   "task": "files-moved",
+   "system": "B1",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222d (nice 10, bench 8661d84)",
+   "task": "kitty-type",
+   "system": "B1",
+   "outcome": "success",
+   "speech_end_to_effect_ms": 2109,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222d (nice 10, bench 8661d84)",
+   "task": "kitty-type",
+   "system": "B0",
+   "outcome": "success",
+   "speech_end_to_effect_ms": 3606,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222d (nice 10, bench 8661d84)",
+   "task": "kitty-type",
+   "system": "ours",
+   "outcome": "success",
+   "speech_end_to_effect_ms": 1049,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222d (nice 10, bench 8661d84)",
+   "task": "calc-cell",
+   "system": "ours",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 3,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222d (nice 10, bench 8661d84)",
+   "task": "calc-cell",
+   "system": "B1",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  },
+  {
+   "folder": "live-1222d (nice 10, bench 8661d84)",
+   "task": "calc-cell",
+   "system": "B0",
+   "outcome": "nothing",
+   "speech_end_to_effect_ms": null,
+   "calls": 1,
+   "wrong": 0,
+   "extra": 0
+  }
+ ]
+}

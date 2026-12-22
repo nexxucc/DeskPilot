@@ -10,11 +10,11 @@ from dataclasses import dataclass
 
 from deskpilot.state import IMAGE_SIZE
 
-CONTROL = frozenset({"wait", "none", "done"})
+CONTROL = frozenset({"wait", "none", "done", "look"})
 DIRECTIONS = ("up", "down", "left", "right")
 DEFAULT_NOTCHES = 3
 
-_ELEMENT = r"(?:e\d+|<e\d+>)"  # the model may keep one pair of angle brackets
+_ELEMENT = r"(?:[ea]\d+|<[ea]\d+>)"  # the model may keep one pair of angle brackets
 _QUOTED = r'"((?:[^"\\]|\\["\\])*)"'
 _PATTERNS = {
     "click": re.compile(rf"(?P<target>{_ELEMENT})"),

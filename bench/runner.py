@@ -88,7 +88,7 @@ def rate_limited(trace: list[dict], result: dict) -> bool:
     """Whether the run waited for, or lost a call to, a rate limit. Its times must not be reported."""
     said = [result.get("reason", "")]
     for e in trace:
-        if e["ev"] == "guard" and e.get("outcome") == "waiting":
+        if e["ev"] == "guard" and e.get("outcome") == "waiting" and e.get("reason") == "rate_limit":
             return True
         if e["ev"] == "call_end":
             said.append(e.get("finish", ""))
@@ -97,7 +97,7 @@ def rate_limited(trace: list[dict], result: dict) -> bool:
     return any(_REFUSED.search(str(text)) for text in said)
 
 
-Execute = Callable[[RunSpec, Tracer], Awaitable[PageData]]
+Execute = Callable[[RunSpec, Tracer], Awaitable[PageData | dict]]
 
 
 def plan(matrix: Matrix) -> list[RunSpec]:
@@ -246,7 +246,8 @@ async def _one(out: Path, spec: RunSpec, execute: Execute) -> dict:
     with Tracer(trace_path, spec.run_id) as tracer:
         try:
             page = await execute(spec, tracer)
-            result = evaluate(spec, page, trace_path, tracer)
+            # a desktop run is judged from the app itself and hands back its row fields
+            result = page if isinstance(page, dict) else evaluate(spec, page, trace_path, tracer)
         except Unavailable:
             raise
         except RateLimited:
@@ -282,7 +283,7 @@ async def run_matrix(
         raise ValueError(f"mode must be one of {MODES}")
     if matrix.mode == "live" and REPLAY_ONLY & set(matrix.systems):
         raise ValueError(f"{sorted(REPLAY_ONLY & set(matrix.systems))} only run in replay mode")
-    single = [t for t in matrix.tasks if len(tasks.TASKS[t].utterances) < 2]
+    single = [t for t in matrix.tasks if t in tasks.TASKS and len(tasks.TASKS[t].utterances) < 2]
     if matrix.gap_ms != tasks.JOIN_GAP_MS and single:
         raise ValueError(f"another gap between sentences only makes sense with two sentences: {single}")
     out = Path(out_dir)

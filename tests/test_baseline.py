@@ -75,7 +75,7 @@ def make(answers):
     frame = FrameRef(1920, 1080, None, lambda raw: b"jpeg", x=100, y=50)
 
     async def capture():
-        return NS(elements=(element,), frame=frame)
+        return NS(elements=(element,), frame=frame, sendable=True)
 
     def build(snapshot, instruction, history, image, *, scene, step, max_tokens):
         return NS(image=image, history=list(history), step=step)
@@ -138,6 +138,8 @@ async def test_b1_reuses_one_connection_and_sends_the_image_once():
     names = [ev for ev, _ in events]
     assert names[:6] == ["call_start", "first_token", "call_end", "cmd_emitted", "action", "call_start"]
     assert events[4][1] == {"gen": 1, "rev": 1, "goal": 1, "verb": "click", "x": 25, "y": 40}
+    first = events[0][1]
+    assert first["listed"] and first["listed_count"] == len(first["listed"])  # ids only, no titles
 
 
 async def test_b0_opens_a_new_connection_per_call_and_always_sends_the_image():
@@ -222,3 +224,60 @@ async def test_a_stop_word_ends_the_goal_without_a_call():
     parts, log, _ = make(["scroll down\n", "done\n"])
     await speak_during_first_call(parts, intent(text="cancel that", rev=2, goal=2, relation="cancels"))
     assert len([e for e in log if e[0] == "call"]) == 1
+
+
+def private_until(parts, count):
+    """The first `count` captures are not sendable (a window we may not use is in front)."""
+    inner, seen = parts.capture, []
+
+    async def capture():
+        snapshot = await inner()
+        seen.append(snapshot)
+        if len(seen) <= count:
+            snapshot = NS(**{**vars(snapshot), "sendable": False})
+        return snapshot
+
+    parts.capture = capture
+    return seen
+
+
+async def test_a_private_screen_is_waited_out_and_no_call_is_made_meanwhile():
+    parts, log, events = make(["scroll down\n", "done\n"])
+    private_until(parts, 3)
+    parts.speech.put(intent(text="scroll down"))
+    await run_until_idle(parts, quick(baseline.B1), idle_s=0.5)
+    assert len([e for e in log if e[0] == "call"]) == 2
+    assert not [e for e in events if e[0] == "goal_failed"]
+
+
+@pytest.mark.parametrize("settings", [baseline.B0, baseline.B1])
+async def test_a_screen_that_stays_private_fails_the_goal_as_the_agent_does(settings):
+    parts, log, events = make(["done\n"])
+    private_until(parts, 10**9)
+    settings = replace(quick(settings), sendable_wait_ms=120, sendable_poll_ms=10)
+    parts.speech.put(intent(text="scroll down"))
+    await run_until_idle(parts, settings, idle_s=0.6)
+    assert not [e for e in log if e[0] == "call"]
+    failed = [e[1] for e in events if e[0] == "goal_failed"]
+    assert [f["reason"] for f in failed] == ["screen is private"] and failed[0]["goal"] == 1
+
+
+async def test_a_goal_that_has_made_a_call_waits_longer_than_for_its_first_call():
+    parts, log, events = make(["scroll down\n", "done\n"])
+    seen = private_until(parts, 0)
+    inner = parts.capture
+
+    async def capture():  # private from the second capture on
+        snapshot = await inner()
+        return snapshot if len(seen) <= 1 else NS(**{**vars(snapshot), "sendable": False})
+
+    parts.capture = capture
+    settings = replace(
+        quick(baseline.B1), sendable_wait_ms=60, sendable_wait_running_ms=400, sendable_poll_ms=10
+    )
+    parts.speech.put(intent(text="scroll down"))
+    started = time.monotonic()
+    await run_until_idle(parts, settings, idle_s=0.9)
+    failed = [e[1] for e in events if e[0] == "goal_failed"]
+    assert len([e for e in log if e[0] == "call"]) == 1 and len(failed) == 1
+    assert time.monotonic() - started >= 0.4

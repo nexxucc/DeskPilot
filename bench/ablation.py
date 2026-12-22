@@ -35,7 +35,7 @@ from deskpilot.trace import read_trace
 
 NO_EARLY = "ours-no-early"
 LADDER = ("B0", "B1", "B1-fast", NO_EARLY, execute.OURS)
-_LINE = re.compile(r'^(e\d+) (\S+) "(.*)" -?\d+,', re.MULTILINE)
+_LINE = re.compile(r'^([ea]\d+) (\S+) "(.*)" -?\d+,', re.MULTILINE)
 _NAMED = re.compile(r"\be\d+\b")
 
 

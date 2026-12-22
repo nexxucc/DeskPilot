@@ -26,6 +26,16 @@ SENTENCES = (
     "Turn on reduced motion.",
     "Cancel that request now.",
 )
+DESKTOP_SENTENCES = (  # version 2: tasks on native apps
+    "Calculate twelve times nine.",
+    "Calculate seven plus five.",
+    "Open the Reports folder.",
+    "Open the Photos folder.",
+    "Put forty two in the first cell.",
+    "Type hello world.",
+    "Open the calculator.",
+    "Go back to the browser.",
+)
 CLEAN_RUNS, NOISE_MIXES, USER_RUNS = 5, 10, 3
 
 

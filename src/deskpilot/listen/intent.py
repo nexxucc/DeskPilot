@@ -61,10 +61,15 @@ class IntentTracker:
         self.utterance = 0  # transcripts are tagged with it, so that late ones are ignored
         self.open = False
         self._speaking = False
+        self._hushed = False  # speech began again after a pause, but no new word has been heard yet
+        self._now_ns = 0
         self._awaited = 0  # pauses whose transcript has not arrived
         self._said = ""  # text published for this utterance
         self._stopped = False  # that text was a stop phrase
         self._partial = ""  # the latest partial transcript
+        self._agreed = ""  # that text and its text, if the partial before it said the same
+        self._agreed_text = ""
+        self._provisional = False  # what was said comes from partials, the pause's transcript is on its way
         self._early = ""  # text published from partials, before any pause
         self._paused = False  # a pause has been reported in this utterance
         self._ready = False
@@ -94,10 +99,18 @@ class IntentTracker:
 
     def voice(self, speaking: bool, t_ns: int) -> list[Intent]:
         """Call for every audio block with what the pause detector says."""
+        self._now_ns = t_ns
         if self._muted:
             self._muted = speaking
             return []
         if speaking:
+            if self._hushed:
+                return []
+            if self.open and self._said and not self._stopped and not self._speaking:
+                # A new onset after a pause that was already answered: a breath or the tail of the
+                # clip. It counts as speech only once a partial transcript has a word that was not said.
+                self._speaking = self._hushed = True
+                return []
             if not self.open:
                 self.open = True
                 self.utterance += 1
@@ -105,15 +118,19 @@ class IntentTracker:
                 self._said, self._stopped, self._awaited = "", False, 0
                 self._before = ""
                 self._partial, self._early, self._paused, self._ready = "", "", False, False
-            self._speaking = True
+                self._agreed = self._agreed_text = ""
+                self._provisional = False
+            self._speaking, self._hushed = True, False
             self._state, self._last_ns = "SPEAKING", t_ns
             return self._intent()
         if self._speaking:  # the detector has just reported a pause
             self._speaking = False
-            self._last_ns = t_ns - self._pause_ns
+            if not self._hushed:
+                self._last_ns = t_ns - self._pause_ns
+            self._hushed = False
             self._awaited += 1
             self._paused = True
-            return []
+            return self._at_pause()
         if self.open:
             if self._awaited or t_ns - self._last_ns < self._final_ns:
                 return []
@@ -126,6 +143,20 @@ class IntentTracker:
             return self._intent()
         return []
 
+    def _at_pause(self) -> list[Intent]:
+        """The pause is here and its transcript is not. If the last two partials agree, they are
+        taken as what was said, and the transcript of the pause only confirms or revises it."""
+        words, text = self._agreed, self._agreed_text
+        if not words or self._said or self._stopped or words in BACKCHANNELS:
+            return []
+        if not self._early:
+            self._goal, self._relation = self._goal + 1, "new"
+        if words != self._early:
+            self._rev, self._ready = self._rev + 1, False
+        self._said, self._provisional = words, True
+        self._text, self._state = text, "STABLE"
+        return self._intent()
+
     def overlong(self, t_ns: int) -> bool:
         return self.open and t_ns - self._onset_ns >= self._longest_ns
 
@@ -134,14 +165,14 @@ class IntentTracker:
         if not self.open:
             return []
         self.open = False
-        self._muted, self._speaking = self._speaking, False
+        self._muted, self._speaking, self._hushed = self._speaking, False, False
         self._awaited = 0
         if is_stop(last_part) and not self._stopped:
             self._goal, self._rev = self._goal + 1, self._rev + 1
             self._text, self._relation = last_part, "cancels"
             self._state, self._final_at_ns = "FINAL", t_ns
         else:
-            if self._early and not self._said:
+            if (self._early and not self._said) or self._provisional:
                 self._withdraw()
             self._state = "IDLE"
         return self._intent()
@@ -154,22 +185,23 @@ class IntentTracker:
         if complete:
             self._awaited -= 1
         words = normalise(text)
-        state: IntentState = "SPEAKING" if self._speaking else "STABLE"
+        state: IntentState = "SPEAKING" if self._speaking and not self._hushed else "STABLE"
         if is_stop(text):
             if self._stopped:
                 return []
             self._before = self._said
             self._stopped, self._said, self._ready = True, words, False
+            self._provisional = False
             self._goal, self._rev = self._goal + 1, self._rev + 1
             self._text, self._relation, self._state = text, "cancels", state
             return self._intent()
         if not complete:
             return self._partly(text, words)
         if not words or words in BACKCHANNELS:
-            if self._said or self._speaking:
+            if (self._said and not self._provisional) or self._speaking:
                 return []
             self.open = False
-            if self._early:
+            if self._early or self._provisional:
                 self._withdraw()
             self._state = "IDLE"  # releases commands held while this was being said
             return self._intent()
@@ -181,8 +213,9 @@ class IntentTracker:
         ):
             self._state = state
             return self._intent()
-        if self._early and not self._said:  # the goal was opened by the partials
-            if words != self._early:
+        opened_by_partials, self._provisional = self._provisional, False
+        if opened_by_partials or (self._early and not self._said):  # the goal was opened by the partials
+            if words != (self._said or self._early):
                 self._rev, self._ready = self._rev + 1, False
         elif not self._said or self._stopped:  # also a "stop" that grew into a longer sentence
             self._goal, self._rev, self._relation = self._goal + 1, self._rev + 1, "new"
@@ -205,6 +238,11 @@ class IntentTracker:
     def _partly(self, text: str, words: str) -> list[Intent]:
         """A partial that is no stop phrase: publish it if the one before said the same."""
         agreed, self._partial = words == self._partial, words
+        if self._hushed and words and words != self._said and words not in BACKCHANNELS:
+            self._hushed, self._last_ns = False, self._now_ns  # a new word: this is speech after all
+            self._state = "SPEAKING"
+            return self._intent()
+        self._agreed, self._agreed_text = (words, text) if agreed else ("", "")
         if not agreed or self._paused or self._said or not words or words in BACKCHANNELS:
             return []
         if words == self._early:
@@ -219,4 +257,5 @@ class IntentTracker:
     def _withdraw(self) -> None:
         """The whole transcript does not bear out the early text: a new `rev` cancels its call."""
         self._rev += 1
-        self._early, self._text, self._ready = "", "", False
+        self._early, self._said, self._text, self._ready = "", "", "", False
+        self._provisional = False

@@ -52,6 +52,7 @@ def load(run_dirs: list[str | Path]) -> list[dict]:
             row["gap_ms"] = manifest.get("gap_ms", tasks.JOIN_GAP_MS)
             row["stand_in"] = manifest.get("settings", {}).get("stand_in", False)
             row["part"] = manifest.get("settings", {}).get("part", "")
+            row["image"] = manifest.get("settings", {}).get("image", {}).get(row["system"], "")
             rows.append(row)
     return rows
 
@@ -147,6 +148,25 @@ def _table(header: list[str], rows: list[list[str]]) -> str:
     return "\n".join("| " + " | ".join(line) + " |" for line in lines)
 
 
+def per_task(rows: list[dict]) -> str:
+    """Success, wrong and extra counts for each task and system; only for runs that name a picture rule."""
+    ok = [r for r in rows if r["status"] == "ok" and r.get("image")]
+    if not ok:
+        return ""
+    cells: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for r in ok:
+        cells[r["task"], r["system"]].append(r)
+    table = []
+    for (task, system), group in sorted(cells.items()):
+        won = sum(r["outcome"] == "success" for r in group)
+        wrong = sum(r.get("wrong", 0) > 0 for r in group)
+        extra = sum(r.get("extra", 0) > 0 for r in group)
+        table.append(
+            [task, f"{system} ({group[0]['image']})", str(len(group)), str(won), str(wrong), str(extra)]
+        )
+    return _table(["task", "system (picture rule)", "runs", "success", "with wrong", "with extra"], table)
+
+
 def report(rows: list[dict]) -> str:
     out = []
     if any(r.get("stand_in") for r in rows):
@@ -228,6 +248,12 @@ def report(rows: list[dict]) -> str:
             out.append(f"Discarded attempts (harness or rate limit, done again): {counts}")
         if excluded:
             out.append("Excluded runs: " + ", ".join(f"{n} {k}" for k, n in sorted(excluded.items())))
+
+        if desktop := per_task(of_mode):
+            out.append(
+                "Per task (desktop truth read from the app; success, wrong and extra actions are counts of "
+                "runs). The picture rule is part of each system.\n\n" + desktop
+            )
 
         if queued := server_queue(groups):
             header = [

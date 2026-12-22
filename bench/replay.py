@@ -236,7 +236,9 @@ class _Handler(BaseHTTPRequestHandler):
         mode = "image" if any(p.get("type") == "image_url" for p in content) else "text"
         warm = body.get("max_completion_tokens") == 1
         if self.server.answer:
-            parts_of = content if isinstance(content, list) else []
+            parts_of = (
+                content if isinstance(content, list) else [{"text": content}]
+            )  # text-only calls send a string
             text = self.server.answer(key, "\n".join(p.get("text", "") for p in parts_of))
             if text is not None:
                 self.server.recordings[key] = [synthetic_recording(text)]

@@ -29,6 +29,16 @@ _SUBMITS_FORM = re.compile(
     r"\b(send|pay|buy|order|purchase|submit|post|publish|transfer|check ?out|confirm)\b", re.IGNORECASE
 )
 _SEARCH = re.compile(r"search|address", re.IGNORECASE)
+# Outside the browser (desktop.md section 6). Matched on the control's name, for that app only.
+_APP_NAMES = {
+    "files": re.compile(
+        r"\b(delete|move to (the )?(trash|bin)|trash|empty (the )?(trash|bin)|replace|rename)\b", re.I
+    ),
+    "libreoffice": re.compile(
+        r"\b(save|keep current format|don.?t save|discard|close without saving|overwrite|replace)\b", re.I
+    ),
+}
+_APP_KEYS = {"libreoffice": frozenset({"ctrl+s", "ctrl+shift+s"}), "files": frozenset({"shift+delete"})}
 _ENTER = frozenset({"enter", "return", "kp_enter"})
 _DELETE = frozenset({"delete", "kp_delete"})
 
@@ -39,14 +49,26 @@ def classify(
     element: Element | None,
     focused: Element | None,
     on_screen: Sequence[Element],
+    app: str = "browser",
 ) -> Level:
-    """`element` is what the command points at. `focused` is what has the keyboard now, None if unknown;
+    """`app` is the active allowed app ("files", "libreoffice", "kitty", ...).
+    `element` is what the command points at. `focused` is what has the keyboard now, None if unknown;
     it matters for `key`, and for the text of `type` once the field has been clicked.
     """
+    calc = app == "libreoffice-calc"
+    app = "libreoffice" if calc else app
     if verb in ("scroll", "hover"):
         return "reversible"
     if verb == "key":
-        return _key_level(args[0], focused, on_screen)
+        if calc and _is_enter(args[0]) and (focused is None or _in_sheet(focused)):
+            return "normal"  # commits a cell entry; sends nothing (the sheet often reports no focus)
+        if _app_key(app, args[0]):
+            return "irreversible"
+        return _key_level(args[0], focused, on_screen, app)
+    if verb in ("click", "dblclick", "rclick", "click_xy") and _app_control(app, element):
+        return "irreversible"
+    if verb == "type" and app == "kitty" and ("\n" in args[0] or "\r" in args[0]):
+        return "irreversible"  # a terminal runs what is typed; the text itself never carries the Enter
     if verb in ("click", "dblclick", "rclick", "click_xy", "type") and _is_dangerous_control(element):
         return "irreversible"
     if verb == "type" and ("\n" in args[0] or "\r" in args[0]):
@@ -54,9 +76,23 @@ def classify(
     return "normal"
 
 
-def typing_level(text: str, focused: Element | None, on_screen: Sequence[Element]) -> Level:
+def _app_control(app: str, element: Element | None) -> bool:
+    pattern = _APP_NAMES.get(app)
+    return bool(pattern and element is not None and not element.editable and pattern.search(element.name))
+
+
+def _app_key(app: str, combo: str) -> bool:
+    return combo.lower().replace(" ", "") in _APP_KEYS.get(app, ())
+
+
+def typing_level(
+    text: str, focused: Element | None, on_screen: Sequence[Element], app: str = "browser"
+) -> Level:
     """The same text, judged by where the keys will really land."""
     newline = "\n" in text or "\r" in text
+    app = "libreoffice" if app == "libreoffice-calc" else app
+    if app == "kitty" and newline:
+        return "irreversible"
     if focused is None:
         return "irreversible" if newline or " " in text else "normal"
     if newline and _enter_submits(focused, on_screen):
@@ -90,10 +126,30 @@ def _enter_submits(focused: Element | None, on_screen: Sequence[Element]) -> boo
     )
 
 
-def _key_level(combo: str, focused: Element | None, on_screen: Sequence[Element]) -> Level:
+_CELL = re.compile(r"^\$?[A-Z]{1,3}\$?\d{1,7}$")
+_INPUT_LINE = re.compile(r"input ?line", re.IGNORECASE)
+
+
+def _is_enter(combo: str) -> bool:
+    *_, key = combo.lower().split("+")
+    return key in _ENTER
+
+
+def _in_sheet(focused: Element | None) -> bool:
+    """Focus is a spreadsheet cell (named A1, B12, ...) or the formula input line."""
+    if focused is None:
+        return False
+    if focused.role == "table cell":
+        return bool(_CELL.match(focused.name.strip()))
+    return focused.editable and bool(_INPUT_LINE.search(focused.name))
+
+
+def _key_level(
+    combo: str, focused: Element | None, on_screen: Sequence[Element], app: str = "browser"
+) -> Level:
     *modifiers, key = combo.lower().split("+")
     if key in _ENTER:
-        dangerous = _enter_submits(focused, on_screen)
+        dangerous = app == "kitty" or _enter_submits(focused, on_screen)
     elif key in _DELETE:  # outside a text field it deletes the selected item
         dangerous = "shift" in modifiers or focused is None or not focused.editable
     elif key == "space":

@@ -151,5 +151,5 @@ def test_withdrawn_early_text_does_not_bring_back_the_earlier_goal(heard):
     after = script.run(1.5, False, heard)
     later = after + script.run(0.1, True, "")
     assert early.ready and early.goal > running.goal
-    assert after[0].rev > early.rev and not after[0].ready
-    assert {(i.goal, i.text) for i in later} == {(early.goal, "")}
+    assert after[-1].rev > early.rev and not after[-1].ready and after[-1].text == ""
+    assert {(i.goal, i.text) for i in later[1:]} == {(early.goal, "")}

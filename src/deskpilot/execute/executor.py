@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from typing import Protocol
 
 from deskpilot.execute.guards import (
     MS,
@@ -34,6 +35,12 @@ from deskpilot.state import (
 )
 
 _SCROLL = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
+
+
+class WindowGuard(Protocol):
+    async def reason(self, window_id: str, x: int, y: int) -> str | None: ...
+
+    async def active_reason(self, window_id: str) -> str | None: ...
 
 
 class _Drop(Exception):
@@ -77,16 +84,19 @@ class Executor:
         config: Config | None = None,
         clock: Callable[[], int] = now_ns,
         pointer: Pointer | None = None,
+        windows: WindowGuard | None = None,
     ) -> None:
         self.intents = intents
         self.snapshots = snapshots
         self.elements = elements
+        self._why = ""  # what the last target lookup said, for the trace
         self.device = device
         self.takeover = takeover
         self.frames = frames
         self.match_patch = match_patch
         self.opener = opener
         self.pointer = pointer
+        self.windows = windows
         self.emit = emit
         self.config = config or Config()
         self.clock = clock
@@ -108,6 +118,7 @@ class Executor:
         if cmd.confirmed and not self._take_confirmation(cmd):
             return self._reject(cmd, "dropped", "not_confirmed")
 
+        self._why = ""
         element = self._element(cmd)
         focused = await self._keyboard_focus() if cmd.verb == "key" else None
         verdict = self._check(cmd, element, self._asked_point(cmd), focused)
@@ -117,6 +128,7 @@ class Executor:
         t_start = self.clock()
         try:
             point, aimed = await self._locate(cmd, element)
+            await self._window_check(cmd, point)
         except _Drop as drop:
             return self._reject(cmd, "dropped", str(drop), t_start)
         except Exception as error:  # a broken lookup must not stop the program
@@ -177,10 +189,16 @@ class Executor:
         """`aimed` is the frame point of a click_xy."""
         on_screen = self._on_screen()
         snapshot = self.snapshots.get()
+        if cmd.verb == "key" and not (snapshot and snapshot.sendable):
+            return "dropped", "gone"  # keys go to the front window, which may be one that is not ours
         if aimed and snapshot:
             # element rects belong to the snapshot's window position, not to where the window is now
             element = _element_at(on_screen, aimed[0] + snapshot.frame.x, aimed[1] + snapshot.frame.y)
-        return self._judge(cmd, classify(cmd.verb, cmd.args, element, focused, on_screen))
+        return self._judge(cmd, classify(cmd.verb, cmd.args, element, focused, on_screen, self._app()))
+
+    def _app(self) -> str:
+        snapshot = self.snapshots.get()
+        return snapshot.app.lower() if snapshot else "browser"
 
     def _judge(self, cmd: Command, level: Level) -> tuple[Outcome, str] | None:
         verdict = check(
@@ -213,8 +231,10 @@ class Executor:
         """Where to act right now, and for click_xy the frame point that is. Raises _Drop if it is lost."""
         if cmd.target is not None:
             if element is None:
+                self._why = "not_listed"
                 raise _Drop("gone")
             found = await self.elements.locate(element)
+            self._why = f"locate_{found.status}"
             if found.status not in ("same", "moved") or found.rect is None:
                 raise _Drop(found.status if found.status in TARGET_REASONS else "gone")
             return _centre(found.rect), None
@@ -235,6 +255,23 @@ class Executor:
             if aimed is None:
                 raise _Drop("patch_mismatch")
         return await self._place(aimed), aimed
+
+    async def _window_check(self, cmd: Command, point: tuple[int, int] | None) -> None:
+        """For every provider: the point must still be inside the window of the snapshot, by id, on a
+        shown workspace and not covered; keys and text need that window to be the active one."""
+        if self.windows is None or cmd.verb in ("open", "goto"):
+            return
+        then = self.frames.get(cmd.seq)
+        window_id = then.window_id if then else ""
+        if not window_id:
+            return  # a snapshot without a window id (the browser path) is guarded by reaches()
+        reason = (
+            await self.windows.reason(window_id, *point)
+            if point
+            else await self.windows.active_reason(window_id)
+        )
+        if reason:
+            raise _Drop(reason)
 
     async def _place(self, frame_point: tuple[int, int]) -> tuple[int, int]:
         """The screen point for input aimed by position, with no element lookup to say what is on top."""
@@ -263,8 +300,26 @@ class Executor:
             self._dead_gen = cmd.gen
         now = self.clock()
         locate_ms = None if t_locate is None else round((now - t_locate) / MS, 1)
-        self.emit("guard", **self._ids(cmd), outcome=outcome, reason=reason, locate_ms=locate_ms)
+        extra = self._why_target(cmd) if reason in TARGET_REASONS and cmd.target is not None else {}
+        self.emit("guard", **self._ids(cmd), outcome=outcome, reason=reason, locate_ms=locate_ms, **extra)
         return Receipt(cmd.id, outcome, reason, now)
+
+    def _why_target(self, cmd: Command) -> dict:
+        """What a target drop was checked against: ids and counts only, never titles."""
+        then, now = self.frames.get(cmd.seq), self.snapshots.get()
+        ids_then = [el.id for el in then.elements] if then else []
+        ids_now = [el.id for el in now.elements] if now else []
+        return {
+            "verb": cmd.verb,
+            "target": cmd.target,
+            "why": self._why,
+            "listed_then": len(ids_then),
+            "listed_now": len(ids_now),
+            "in_then": cmd.target in ids_then,
+            "in_now": cmd.target in ids_now,
+            "seq_now": now.seq if now else None,
+            "ids_then": ids_then[:40],
+        }
 
     @staticmethod
     def _ids(cmd: Command) -> dict:
@@ -318,7 +373,7 @@ class Executor:
         text = cmd.args[0]
         focused = await self._keyboard_focus()
         self._still_wanted(cmd)
-        verdict = self._judge(cmd, typing_level(text, focused, self._on_screen()))
+        verdict = self._judge(cmd, typing_level(text, focused, self._on_screen(), self._app()))
         if verdict:
             return verdict
         for start in range(0, len(text), self.config.text_chunk):

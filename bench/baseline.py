@@ -36,6 +36,9 @@ class Settings:
     max_calls: int = 15
     max_s: float = 60.0
     max_tokens: int = 200
+    sendable_wait_ms: int = 2_000  # for a screen that may be sent, before the first call of a goal
+    sendable_wait_running_ms: int = 10_000  # the same once the goal has made a call
+    sendable_poll_ms: int = 50
     end_states: tuple[str, ...] = ("FINAL", "IDLE")  # speech states whose text may be taken
     replay_only: bool = False
 
@@ -149,6 +152,20 @@ class _Loop:
         self.model = parts.new_model() if settings.new_connection_per_call else parts.model
         self.gen = 0
 
+    async def _sendable(self, intent, index: int):
+        """A snapshot that may leave the machine, waiting as the agent does; None after `goal_failed`."""
+        settings = self.settings
+        wait_ms = settings.sendable_wait_running_ms if index else settings.sendable_wait_ms
+        start = time.monotonic()
+        while True:
+            snapshot = await self.parts.capture()
+            if snapshot.sendable:
+                return snapshot
+            if time.monotonic() - start >= wait_ms / 1000:
+                self.parts.emit("goal_failed", goal=intent.goal, gen=self.gen, reason="screen is private")
+                return None
+            await asyncio.sleep(settings.sendable_poll_ms / 1000)
+
     async def goal(self, intent, history: list[str]) -> None:
         """Work on one instruction until it is finished, a limit is hit or another one is waiting."""
         parts, settings = self.parts, self.settings
@@ -158,7 +175,9 @@ class _Loop:
         for index in range(settings.max_calls):
             if time.monotonic() > deadline or (index and not self.pending.empty()):
                 return
-            snapshot = await parts.capture()
+            snapshot = await self._sendable(intent, index)
+            if snapshot is None:
+                return
             with_image = settings.image_every_call or parts.wants_image(
                 call_index=index, elements=snapshot.elements, force=force_image
             )
@@ -178,7 +197,7 @@ class _Loop:
             )
             self.gen += 1
             ids = {"gen": self.gen, "rev": intent.rev, "goal": intent.goal}
-            text = await _ask(parts, self.model, request, ids, trigger, encode_wait_ms)
+            text = await _ask(parts, self.model, request, ids, trigger, encode_wait_ms, snapshot.elements)
             if settings.new_connection_per_call:
                 await self.model.aclose()
                 # Built now, outside the timed path: only the connection itself should be new.
@@ -232,7 +251,9 @@ async def run(parts: Parts, settings: Settings, *, scene: str = "") -> None:
             await loop.model.aclose()
 
 
-async def _ask(parts: Parts, model, request, ids: dict, trigger: str, encode_wait_ms: float | None) -> str:
+async def _ask(
+    parts: Parts, model, request, ids: dict, trigger: str, encode_wait_ms: float | None, elements=()
+) -> str:
     mode = "image" if request.image else "text"
     parts.emit(
         "call_start",
@@ -241,6 +262,8 @@ async def _ask(parts: Parts, model, request, ids: dict, trigger: str, encode_wai
         mode=mode,
         image_bytes=len(request.image or b""),
         encode_wait_ms=encode_wait_ms,
+        listed=[el.id for el in elements[:40]],
+        listed_count=len(elements),
     )
     chunks: list[str] = []
     finish = "error"

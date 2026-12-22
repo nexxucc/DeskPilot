@@ -56,3 +56,12 @@ async def test_slot_changed():
     assert not later.done()
     slot.put("b")
     assert await later == 2
+
+
+def test_snapshot_window_id_defaults_to_empty():
+    from deskpilot.state import FrameRef, Snapshot
+
+    frame = FrameRef.__new__(FrameRef)
+    snap = Snapshot(1, 0, frame, (), "w", "browser", True)
+    assert snap.window_id == ""
+    assert Snapshot(1, 0, frame, (), "w", "browser", True, window_id="0x1a").window_id == "0x1a"

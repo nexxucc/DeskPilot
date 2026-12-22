@@ -14,6 +14,16 @@ _TRIGGER = re.compile(
 )
 _MIN_SIMILARITY = 0.75
 
+# The applications the agent may control, as they are spoken. Always offered, so a name is
+# put right even when the machine's own list of applications does not have it.
+ALLOWED_APPS = ("Calculator", "Files", "Calc", "Writer", "LibreOffice", "Terminal", "Kitty", "Browser")
+
+
+def with_allowed(apps: list[str] | tuple[str, ...]) -> list[str]:
+    """``apps`` plus the allowed applications, without repeats."""
+    seen = {a.lower() for a in apps}
+    return [*apps, *(a for a in ALLOWED_APPS if a.lower() not in seen)]
+
 
 def _letters(text: str) -> str:
     return "".join(c for c in text.lower() if c.isalnum())
@@ -44,7 +54,7 @@ def fix_app_name(text: str, apps: list[str]) -> str:
         same_sound = len(heard) >= 4 and _sound(heard) == _sound(name)
         return max(ratio, 0.9 if same_sound else 0.0)
 
-    best = max(apps, key=score, default=None)
+    best = max(with_allowed(apps), key=score, default=None)
     if best is None or score(best) < _MIN_SIMILARITY:
         return spoken
     return head + canonical(best)

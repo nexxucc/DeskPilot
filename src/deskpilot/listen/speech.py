@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
 import logging
 import multiprocessing as mp
+import os
 from collections import deque
 from collections.abc import Callable
 from concurrent.futures import Executor, ThreadPoolExecutor
@@ -65,11 +67,14 @@ class Listener:
             out += self._close(t_ns)
         elif paused and self.tracker.open:
             self._paused_at = len(self._heard)
+            self._skip_partials()
             self._submit(self._heard, "pause")
         elif span:
             self._partial(span[1] - span[0])
         while self._jobs and self._jobs[0][1].done():
             utterance, job, kind = self._jobs.popleft()
+            if job.cancelled():
+                continue
             if kind != "close":
                 out += self.tracker.heard(utterance, job.result(), complete=kind == "pause")
             elif utterance == self.tracker.utterance:
@@ -79,6 +84,13 @@ class Listener:
     def _submit(self, blocks: list[np.ndarray], kind: str) -> None:
         job = self._pool.submit(self._decode, np.concatenate(blocks))
         self._jobs.append((self.tracker.utterance, job, kind))
+
+    def _skip_partials(self) -> None:
+        """A partial that has not started is of no use once the pause's decode is wanted: it
+        would only stand in front of it. One already running cannot be stopped."""
+        for _, job, kind in self._jobs:
+            if kind == "partial":
+                job.cancel()
 
     def _partial(self, samples: int) -> None:
         """Decode the latest `samples` while speech goes on, unless the decoder is still behind."""
@@ -101,11 +113,50 @@ def _listen(source: str | None, out, after: Intent | None) -> None:
     from deskpilot.listen.stt import Parakeet, PauseDetector
 
     decode, detect = Parakeet(), PauseDetector()
+    diary = _Diary(os.environ.get("DESKPILOT_LISTEN_LOG"))
     with ThreadPoolExecutor(1) as pool:
-        listener = Listener(detect, decode, pool, IntentTracker(after=after))
+        listener = Listener(detect, diary.timed(decode), pool, IntentTracker(after=after))
         for block in audio.blocks(source):
+            diary.block()
             for intent in listener.feed(block, now_ns()):
                 out.send((now_ns(), intent))
+                diary.sent(intent)
+
+
+class _Diary:
+    """With DESKPILOT_LISTEN_LOG set, one JSON line per decode (queue wait, run time) and per intent sent
+    (how far the blocks are behind the clock), to find where the time between speech and intent goes."""
+
+    def __init__(self, path: str | None) -> None:
+        self._file = open(path, "a", buffering=1, encoding="utf-8") if path else None  # noqa: SIM115
+        self._first, self._count = 0, 0
+
+    def block(self) -> None:
+        if self._file:
+            self._first = self._first or now_ns()
+            self._count += 1
+
+    def _write(self, **fields) -> None:
+        self._file.write(json.dumps({"t_ns": now_ns(), **fields}) + "\n")
+
+    def sent(self, intent: Intent) -> None:
+        if self._file:
+            behind = (now_ns() - self._first) // 1_000_000 - self._count * audio.BLOCK * 1000 // audio.RATE
+            self._write(ev="intent", state=intent.state, rev=intent.rev, behind_ms=behind)
+
+    def timed(self, decode: Callable[[np.ndarray], str]) -> Callable[[np.ndarray], str]:
+        if not self._file:
+            return decode
+
+        def run(samples: np.ndarray) -> str:
+            started = now_ns()
+            text = decode(samples)
+            self._write(
+                ev="decode", seconds=round(len(samples) / audio.RATE, 2), run_ms=(now_ns() - started) // 10**6
+            )
+            return text
+
+        return run
 
 
 class _Died(Exception):

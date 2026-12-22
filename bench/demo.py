@@ -140,7 +140,7 @@ class Watch:
             if ended is not None:
                 after = f"   about {((t_ns or time.monotonic_ns()) - ended) / 1e6:.0f} ms after you stopped"
             big(f"DONE: {extra.get('verb')}{after}")
-        elif ev == "guard" and extra.get("outcome") == "waiting":
+        elif ev == "guard" and extra.get("outcome") == "waiting" and extra.get("reason") == "rate_limit":
             wait = extra.get("wait_s", 0)
             big(f"waiting for the free plan limit: {math.ceil(wait)} s")
             self.last = self.clock() + wait  # the call is made again then: the step is not over

@@ -76,10 +76,10 @@ def report_crash(error: Exception, folder: Path) -> str:
 
 def chosen(answer: str, context: str) -> list[str]:
     """Each command of an answer that names an element, with that element's line from the request."""
-    elements = {line.split(" ", 1)[0]: line for line in context.splitlines() if re.match(r"e\d+ ", line)}
+    elements = {line.split(" ", 1)[0]: line for line in context.splitlines() if re.match(r"[ea]\d+ ", line)}
     found = []
     for line in answer.splitlines():
-        for name in re.findall(r"\be\d+\b", line.split('"')[0]):
+        for name in re.findall(r"\b[ea]\d+\b", line.split('"')[0]):
             found.append(f"{line.strip()} -> {elements.get(name, f'{name} is not in the list')}")
     return found
 

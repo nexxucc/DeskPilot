@@ -74,3 +74,27 @@ def test_the_text_fallback_is_off_only_while_measuring():
 def test_a_run_that_met_the_rate_limit_is_recognised(event):
     assert runner.rate_limited([event], {})
     assert not runner.rate_limited([{"ev": "call_end", "finish": "ok"}], {"status": "ok"})
+
+
+async def test_a_rewarm_waits_for_new_speech_and_reaches_no_run():
+    loop = asyncio.get_running_loop()
+    ears, seen = [], []
+
+    def listener(emit):
+        ears.append(Ears(emit))
+        return ears[0]
+
+    def play(audio, end_s):
+        loop.call_soon_threadsafe(ears[0].heard.put_nowait, audio)
+        return SimpleNamespace(speech_end_ns=1)
+
+    mic = SimpleNamespace(play=play)
+    async with voice.Voice(listener, mic, lambda sentences, gap, take: (sentences[0], 1.0)) as heard:
+        before = heard.last.rev
+        await heard.rewarm()
+        assert heard.last.rev == before + 1  # it was heard again, not taken from the first warm-up
+        intents = Slot()
+        intents.put = lambda intent, put=intents.put: (seen.append(intent.text), put(intent))
+        async with heard.run(intents, lambda *a, **k: None):
+            await asyncio.sleep(0.05)
+        assert seen == []

@@ -74,6 +74,26 @@ def test_one_pair_of_angle_brackets_around_an_id_is_accepted(line, target, args)
     assert got.line == line.replace(f"<{target}>", target)
 
 
+@pytest.mark.parametrize(
+    ("line", "target", "args"),
+    [
+        ("click a1", "a1", ()),
+        ("dblclick a3", "a3", ()),
+        ('type a12 "hi"', "a12", ("hi",)),
+        ("scroll down a7 5", "a7", ("down", 5)),
+        ("click <a2>", "a2", ()),
+    ],
+)
+def test_desktop_ids_with_an_a_are_accepted(line, target, args):
+    got = parse_line(line)
+    assert (got.target, got.args) == (target, args)
+
+
+@pytest.mark.parametrize("line", ["click b1", "click ea1", "click a", "click A1", "click a1x", "click a 1"])
+def test_only_e_and_a_ids(line):
+    assert isinstance(parse_line(line), Unparsed)
+
+
 @pytest.mark.parametrize("line", ["click <e6", "click e6>", "click <<e6>>", "click < e6 >", "click [e6]"])
 def test_nothing_looser_than_that(line):
     assert isinstance(parse_line(line), Unparsed)

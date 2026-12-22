@@ -9,6 +9,9 @@ from pathlib import Path
 EVENTS = frozenset(
     {
         "speech_end_truth",
+        "harness_end",
+        "watch",
+        "task_failed",
         "speech_onset",
         "stt_partial",
         "intent",

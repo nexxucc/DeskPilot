@@ -365,7 +365,7 @@ def score(arm: str, case: Case, page: Page, answer: str) -> dict[str, bool]:
         return {"hit": got == want}
     first = got[0] if got else ""
     if arm == "ids":
-        match = re.fullmatch(r"click (e\d+)", first)
+        match = re.fullmatch(r"click ([ea]\d+)", first)
         return {"hit": bool(match) and page.keys.get(match[1]) == case.target}
     match = re.fullmatch(r"click_xy (\d+) (\d+)", first)
     rect = next(e.rect for e in page.elements if page.keys[e.id] == case.target)

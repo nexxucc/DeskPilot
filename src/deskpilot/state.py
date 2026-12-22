@@ -118,6 +118,7 @@ class Snapshot:
     app: str
     settled: bool
     sendable: bool = False  # False: nothing of this snapshot may leave the machine
+    window_id: str = ""  # compositor id of the captured window; "" when unknown
 
 
 @dataclass(frozen=True)

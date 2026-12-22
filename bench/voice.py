@@ -76,6 +76,26 @@ class Voice:
                 await asyncio.sleep(0.05)
         raise Unavailable("the listener heard nothing from the virtual microphone")
 
+    async def rewarm(self) -> None:
+        """Speak the warm-up sentence again and wait until it was heard and ended, before a run starts.
+
+        Nothing of it reaches a run: it is played while no run is attached.
+        """
+        before = self.last.rev if self.last else None
+        audio, end_s = self.clips((WARM_SENTENCE,), 0, 0)
+        for _ in range(WARM_TRIES):
+            try:
+                await asyncio.to_thread(self.mic.play, audio, end_s)
+            except RuntimeError:
+                continue
+            deadline = time.monotonic() + WARM_WAIT_S
+            while time.monotonic() < deadline:
+                self.check()
+                if self.last and self.last.rev != before and self.last.state in QUIET:
+                    return
+                await asyncio.sleep(0.05)
+        raise Unavailable("the listener heard nothing from the virtual microphone")
+
     @contextlib.asynccontextmanager
     async def run(self, intents: Slot, emit: Callable):
         """Pass the listener's output to one run.

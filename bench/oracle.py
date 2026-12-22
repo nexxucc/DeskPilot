@@ -9,7 +9,7 @@ import re
 from bench.scenes import tasks
 from deskpilot.state import normalise
 
-_LINE = re.compile(r'^(e\d+) (\S+) ("(?:[^"\\]|\\.)*") ', re.MULTILINE)
+_LINE = re.compile(r'^([ea]\d+) (\S+) ("(?:[^"\\]|\\.)*") ', re.MULTILINE)
 
 
 class Oracle:

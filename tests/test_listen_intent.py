@@ -160,3 +160,93 @@ def test_spellings_of_a_backchannel_ask_for_nothing(text):
     tracker.voice(True, 0)
     tracker.voice(False, 200 * MS)
     assert [i.state for i in tracker.heard(1, text, complete=True)] == ["IDLE"]
+
+
+def _partials(talk, *texts):
+    for text in texts:
+        talk.voice(True, 256).heard(text, complete=False)
+    return talk
+
+
+def test_partials_that_agree_become_stable_at_the_pause_without_waiting_for_the_transcript():
+    talk = _partials(Talk(), "scroll", "Scroll down.", "Scroll down.")
+    before = len(talk.out)
+    talk.voice(False, 32)
+    published = talk.out[before:]
+    assert [i.state for i in published] == ["STABLE"]
+    assert published[0].text == "Scroll down."
+    rev = published[0].rev
+    talk.heard("Scroll down.")  # the transcript of the pause says the same
+    assert talk.last.rev == rev and talk.last.state == "STABLE"
+    assert talk.last.relation == "new"
+
+
+def test_the_transcript_of_the_pause_revises_what_the_partials_said():
+    talk = _partials(Talk(), "scroll", "scroll down", "scroll down").voice(False, 32)
+    rev, goal = talk.last.rev, talk.last.goal
+    talk.heard("Scroll down slowly.")
+    assert talk.last.text == "Scroll down slowly."
+    assert talk.last.rev == rev + 1 and talk.last.goal == goal
+    assert talk.last.relation == "new"  # nothing was said after a pause: the same goal, read better
+
+
+def test_partials_that_differ_wait_for_the_transcript():
+    talk = _partials(Talk(), "scroll", "scroll down").voice(False, 32)
+    assert all(i.state == "SPEAKING" for i in talk.out)
+    talk.heard("Scroll down.")
+    assert talk.last.state == "STABLE" and talk.last.text == "Scroll down."
+
+
+def test_nothing_is_stable_at_the_pause_for_a_stop_phrase_or_a_backchannel():
+    talk = _partials(Talk(), "stop", "stop").voice(False, 32)
+    assert [i.relation for i in talk.out if i.state == "STABLE"] == []
+    talk = _partials(Talk(), "hmm", "hmm").voice(False, 32)
+    assert all(i.state == "SPEAKING" for i in talk.out)
+
+
+def test_text_taken_from_partials_is_withdrawn_when_the_transcript_is_empty():
+    talk = _partials(Talk(), "scroll down", "scroll down").voice(False, 32)
+    assert talk.last.state == "STABLE"
+    talk.heard("")
+    assert talk.last.text == "" and talk.last.state == "IDLE"
+    assert talk.last.rev > 0
+
+
+def test_words_that_only_the_transcript_of_the_pause_has_are_not_matched_as_a_stop():
+    talk = _partials(Talk(), "scroll down", "scroll down").voice(False, 32)
+    goal, rev = talk.last.goal, talk.last.rev
+    talk.heard("Scroll down. Cancel that.")  # no pause came before them
+    assert talk.last.relation == "new" and talk.last.goal == goal
+    assert talk.last.rev == rev + 1 and talk.last.text == "Scroll down. Cancel that."
+
+
+def test_a_second_onset_without_new_words_keeps_stable():
+    talk = Talk().say("Type hello")
+    before = len(talk.out)
+    talk.voice(True, 320).heard("Type hello.", complete=False).voice(False, 64)
+    assert states(talk.out[before:]) == []  # nothing is published: no SPEAKING
+    talk.heard("Type hello.")
+    assert talk.last.state == "STABLE" and talk.last.rev == 1
+    talk.voice(False, 1000)
+    assert states(talk.out[before:]) == ["STABLE", "FINAL", "IDLE"]
+
+
+def test_the_noise_onset_is_not_the_last_speech():
+    talk = Talk().say("Type hello")
+    stable_last = talk.last.t_last_speech_ns
+    talk.voice(True, 320).voice(False, 64).heard("Type hello")
+    assert talk.last.t_last_speech_ns == stable_last
+
+
+def test_a_second_onset_with_a_new_word_is_speech_again():
+    talk = Talk().say("Type hello")
+    talk.voice(True, 320).heard("Type hello world", complete=False)
+    assert talk.last.state == "SPEAKING" and talk.last.rev == 1
+    talk.voice(False, 64).heard("Type hello world")
+    assert (talk.last.state, talk.last.rev, talk.last.relation) == ("STABLE", 2, "extends")
+
+
+def test_a_stop_said_after_a_noise_onset_still_cancels():
+    talk = Talk().say("Scroll down")
+    talk.voice(True, 320).voice(False, 64).heard("Scroll down stop")
+    assert talk.last.relation == "cancels"

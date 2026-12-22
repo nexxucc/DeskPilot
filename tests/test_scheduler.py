@@ -78,6 +78,8 @@ class FakeExecutor:
 
 class Rig:
     def __init__(self, **config):
+        config.setdefault("image", "always")  # the picture rule is tested on its own
+        config.setdefault("regret_ms", 0)  # so is the time to change one's mind
         self.clock = FakeClock()
         self.model = FakeModel()
         self.executor = FakeExecutor(self.clock)
@@ -479,6 +481,33 @@ async def test_private_screen_is_never_encoded_or_sent_and_fails_the_goal_after_
     assert not rig.model.requests and not encoded
 
 
+async def test_a_running_goal_waits_10s_for_a_window_we_may_use_and_sends_nothing_meanwhile(rig):
+    rig.screen(settled=True)
+    rig.say()
+    await rig.advance(10)
+    await rig.answer("scroll down 1\n", end=True)
+    assert rig.calls == 1 and not private(rig)
+    rig.screen(sendable=False)  # a dialog of another program takes the focus
+    await rig.advance(9000)
+    assert not private(rig) and rig.calls == 1
+    await rig.advance(1500)
+    assert private(rig) == ["screen is private"]
+    assert rig.calls == 1
+
+
+async def test_a_running_goal_goes_on_when_the_window_comes_back(rig):
+    rig.screen(settled=True)
+    rig.say()
+    await rig.advance(10)
+    await rig.answer("scroll down 1\n", end=True)
+    rig.screen(sendable=False)
+    await rig.advance(6000)
+    rig.screen(settled=True)
+    await rig.advance(500)
+    assert not private(rig) and rig.calls == 2
+    assert all(r.image is None or r.image == b"jpeg" for r in rig.model.requests)
+
+
 async def test_call_starts_when_the_screen_becomes_sendable_in_time(rig):
     rig.screen(sendable=False)
     rig.say()
@@ -487,6 +516,16 @@ async def test_call_starts_when_the_screen_becomes_sendable_in_time(rig):
     rig.screen()
     await rig.advance(10)
     assert len(rig.model.requests) == 1
+
+
+async def test_a_desktop_element_id_with_an_a_is_clicked(rig):
+    frame = FrameRef(1920, 1080, None, lambda raw: b"jpeg")
+    ok = Element("a3", "fp", "atspi", "push button", "OK", Rect(30, 60, 90, 30), True, False, "w")
+    rig.snapshots.put(Snapshot(1, rig.clock.t, frame, (ok,), "w", "desktop", True, True))
+    rig.model.answers = ["dblclick a3\ndone\n"]
+    rig.say("double click ok")
+    await rig.advance(10)
+    assert [(c.verb, c.target) for c in rig.executor.commands] == [("dblclick", "a3")]
 
 
 async def test_click_xy_is_placed_inside_the_captured_window(rig):
@@ -561,6 +600,32 @@ async def test_private_snapshot_is_not_encoded_ahead(rig):
     rig.say("click", state="SPEAKING")
     await rig.advance(1000)
     assert not encodes.done
+
+
+def test_the_model_is_told_to_open_a_container_when_the_target_is_not_listed():
+    assert "If the target is not listed, open the item most likely to contain it" in SYSTEM
+    assert "leave out done" in SYSTEM and "answer none only when the instruction is not meant" in SYSTEM
+
+
+async def test_call_start_lists_the_ids_it_was_given_and_no_names(rig):
+    rig.say()
+    await rig.advance(0)
+    (start,) = [extra for ev, extra in rig.events if ev == "call_start"]
+    assert start["listed"] == ["e1"] and start["listed_count"] == 1
+
+
+async def test_two_steps_are_followed_when_the_target_is_inside_what_was_opened(rig):
+    rig.say("open the reports folder")
+    await rig.advance(0)
+    await rig.answer("dblclick e1\n")  # the container, without done
+    await rig.advance(260)
+    rig.screen(settled=True)
+    await rig.advance(0)
+    assert rig.calls == 2 and rig.triggers() == ["a", "b"]
+    assert 'dblclick e1  (button "OK")' in rig.model.requests[-1].context
+    await rig.answer("dblclick e1\ndone\n")
+    assert [c.verb for c in rig.executor.commands] == ["dblclick", "dblclick"]
+    assert not rig.scheduler.goal.active
 
 
 def test_the_model_is_told_to_follow_a_speakers_last_correction():

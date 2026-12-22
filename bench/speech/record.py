@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 import sherpa_onnx
 import soundfile as sf
-from tasksentences import SENTENCES
+from tasksentences import DESKTOP_SENTENCES, SENTENCES
 
 from deskpilot.listen.audio import BLOCK, RATE, blocks
 from deskpilot.listen.bounds import speech_bounds
@@ -32,6 +32,7 @@ SETTLE_S, SILENCE_MS, LIMIT_S, NOISE_S = 0.7, 1000, 8.0, 3.0
 QUIET_DB, CLIP_LEVEL = -40.0, 0.999
 GROUPS = (  # kind, takes, sentences
     ("benchmark", 5, SENTENCES),
+    ("desktop", 3, DESKTOP_SENTENCES),
     (
         "correction",
         3,
@@ -58,19 +59,19 @@ GROUPS = (  # kind, takes, sentences
 )
 
 
-def plan(seed: int = 1) -> list[tuple[str, str, str]]:
+def plan(seed: int = 1, only: str | None = None) -> list[tuple[str, str, str]]:
     """``(id, kind, sentence)`` in blocks, one take of each sentence per block, shuffled."""
     rng = random.Random(seed)
     out: list[tuple[str, str, str]] = []
-    for take in range(max(takes for _, takes, _ in GROUPS)):
+    for take in range(max(takes for _, takes, _ in GROUPS)):  # blocks keep takes of one sentence apart
         block = [
             (f"{re.sub(r'[^a-z]+', '-', text.lower()).strip('-')}-{take + 1}", kind, text)
             for kind, takes, sentences in GROUPS
-            if take < takes
+            if take < takes and only in (None, kind)
             for text in sentences
         ]
         rng.shuffle(block)
-        while out and block[0][2] == out[-1][2]:
+        while out and block and block[0][2] == out[-1][2]:
             rng.shuffle(block)
         out += block
     return out
@@ -160,12 +161,12 @@ def save(folder: Path, rows: dict[str, dict]) -> None:
     part.replace(folder / "clips.jsonl")
 
 
-def session(folder: Path, source: str | None, ask=input) -> None:
+def session(folder: Path, source: str | None, ask=input, only: str | None = None) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     listed = folder / "clips.jsonl"
     lines = listed.read_text(encoding="utf-8").splitlines() if listed.exists() else []
     rows = {r["id"]: r for r in map(json.loads, lines)}
-    todo = [item for item in plan() if item[0] not in rows]
+    todo = [item for item in plan(only=only) if item[0] not in rows]
     if not todo:
         print(f"All {len(rows)} clips are recorded, in {folder}.")
         return
@@ -218,9 +219,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", help="PipeWire source; default: the system microphone")
     parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--only", choices=[kind for kind, _, _ in GROUPS], help="record one group only")
     args = parser.parse_args()
     try:
-        session(args.out, args.source)
+        session(args.out, args.source, only=args.only)
     except (KeyboardInterrupt, EOFError):
         print("\nStopped. Recorded clips are kept.")
 
